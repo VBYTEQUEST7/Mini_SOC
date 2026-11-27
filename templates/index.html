@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI-Powered Mini SIEM v2.5 — SOC Workbench</title>
+    <title>Agentic AI Mini SIEM v3.0 — SOC Workbench</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -12,20 +12,21 @@
     <style>
         :root {
             --bg-color: #0b0f19;
-            --card-bg: rgba(17, 25, 40, 0.78);
+            --card-bg: rgba(17, 25, 40, 0.8);
             --card-border: rgba(255, 255, 255, 0.08);
             --text-primary: #f3f4f6;
             --text-secondary: #9ca3af;
+            --accent: #6366f1;
             --accent-glow: rgba(99, 102, 241, 0.18);
-
+            --cyan: #06b6d4;
             --critical: #f43f5e;
-            --critical-glow: rgba(244, 63, 94, 0.2);
+            --critical-glow: rgba(244, 63, 94, 0.18);
             --high: #f97316;
-            --high-glow: rgba(249, 115, 22, 0.2);
+            --high-glow: rgba(249, 115, 22, 0.18);
             --medium: #eab308;
-            --medium-glow: rgba(234, 179, 8, 0.2);
+            --medium-glow: rgba(234, 179, 8, 0.18);
             --low: #06b6d4;
-            --low-glow: rgba(6, 182, 212, 0.2);
+            --low-glow: rgba(6, 182, 212, 0.18);
             --success: #10b981;
         }
 
@@ -39,7 +40,6 @@
             background-image:
                 radial-gradient(at 10% 20%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
                 radial-gradient(at 90% 80%, rgba(6, 182, 212, 0.05) 0px, transparent 50%);
-            background-attachment: fixed;
             height: 100vh;
         }
 
@@ -50,11 +50,11 @@
         }
 
         sidebar {
-            background: rgba(10, 15, 30, 0.88);
+            background: rgba(10, 15, 30, 0.9);
             border-right: 1px solid var(--card-border);
             display: flex;
             flex-direction: column;
-            padding: 22px;
+            padding: 20px;
             backdrop-filter: blur(10px);
             z-index: 10;
         }
@@ -62,29 +62,28 @@
         .logo {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 700;
             background: linear-gradient(135deg, #6366f1, #06b6d4);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .logo i {
             -webkit-text-fill-color: initial;
             color: #6366f1;
-            font-size: 23px;
-            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            font-size: 22px;
         }
 
         .menu-label {
-            font-size: 11px;
+            font-size: 10.5px;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.4px;
             color: var(--text-secondary);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             font-weight: 600;
         }
 
@@ -92,42 +91,33 @@
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            margin-bottom: 24px;
+            gap: 6px;
+            margin-bottom: 20px;
         }
 
         .nav-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 11px 14px;
+            padding: 10px 13px;
             border-radius: 8px;
             color: var(--text-secondary);
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
             font-weight: 500;
-            font-size: 14px;
+            font-size: 13.5px;
         }
 
-        .nav-item-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
+        .nav-item-left { display: flex; align-items: center; gap: 11px; }
         .nav-item:hover, .nav-item.active {
             color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         }
-
-        .nav-item.active i {
-            color: #6366f1;
-            text-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
-        }
+        .nav-item.active i { color: #6366f1; }
 
         .nav-counter {
-            background: rgba(244, 63, 94, 0.2);
+            background: var(--critical-glow);
             color: var(--critical);
             font-size: 11px;
             font-weight: 700;
@@ -135,17 +125,16 @@
             border-radius: 10px;
         }
 
-        /* Sidebar System Telemetry Box */
         .telemetry-box {
             margin-top: auto;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--card-border);
             border-radius: 12px;
-            padding: 14px;
+            padding: 13px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            font-size: 12px;
+            gap: 8px;
+            font-size: 11.5px;
         }
 
         .telemetry-row {
@@ -154,11 +143,7 @@
             align-items: center;
             color: var(--text-secondary);
         }
-
-        .telemetry-row strong {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
+        .telemetry-row strong { color: var(--text-primary); font-weight: 600; }
 
         .status-pill {
             background: rgba(16, 185, 129, 0.1);
@@ -172,30 +157,16 @@
             gap: 7px;
             border: 1px solid rgba(16, 185, 129, 0.22);
         }
-
         .status-pill.offline {
             background: rgba(234, 179, 8, 0.1);
             color: var(--medium);
             border-color: rgba(234, 179, 8, 0.25);
         }
-
-        .pulse-dot {
-            width: 8px;
-            height: 8px;
-            background-color: currentColor;
-            border-radius: 50%;
-            animation: pulse 1.8s infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(0.95); opacity: 1; }
-            70% { transform: scale(1.15); opacity: 0.55; }
-            100% { transform: scale(0.95); opacity: 1; }
-        }
+        .pulse-dot { width: 8px; height: 8px; background-color: currentColor; border-radius: 50%; }
 
         main {
             display: grid;
-            grid-template-rows: 68px 1fr;
+            grid-template-rows: 64px 1fr;
             height: 100vh;
             overflow: hidden;
         }
@@ -204,9 +175,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 28px;
+            padding: 0 26px;
             border-bottom: 1px solid var(--card-border);
-            background: rgba(10, 15, 30, 0.45);
+            background: rgba(10, 15, 30, 0.5);
             backdrop-filter: blur(10px);
             gap: 16px;
         }
@@ -217,15 +188,10 @@
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--card-border);
             border-radius: 8px;
-            padding: 8px 14px;
-            width: 380px;
-            transition: border-color 0.2s;
+            padding: 7px 14px;
+            width: 390px;
         }
-
-        .search-container:focus-within {
-            border-color: #6366f1;
-        }
-
+        .search-container:focus-within { border-color: #6366f1; }
         .search-container input {
             background: transparent;
             border: none;
@@ -237,15 +203,35 @@
             font-size: 13px;
         }
 
-        .user-panel {
+        .header-right {
             display: flex;
             align-items: center;
             gap: 14px;
         }
 
+        .defang-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #34d399;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        .defang-toggle.off {
+            background: rgba(244, 63, 94, 0.08);
+            border-color: rgba(244, 63, 94, 0.25);
+            color: var(--critical);
+        }
+
         .content-area {
             display: grid;
-            grid-template-columns: 400px 1fr;
+            grid-template-columns: 390px 1fr;
             overflow: hidden;
         }
 
@@ -258,250 +244,118 @@
         }
 
         .panel-header {
-            padding: 14px 16px;
+            padding: 13px 15px;
             border-bottom: 1px solid var(--card-border);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
             position: sticky;
             top: 0;
             background: #0b0f19;
             z-index: 5;
         }
 
-        .panel-header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .panel-filters {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-        }
-
-        .panel-title {
-            font-size: 15px;
-            font-weight: 700;
-            font-family: 'Space Grotesk', sans-serif;
-        }
+        .panel-header-top { display: flex; justify-content: space-between; align-items: center; }
+        .panel-title { font-size: 14.5px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+        .panel-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
         .filter-select {
             background: #131b2e;
             color: var(--text-primary);
             border: 1px solid var(--card-border);
-            padding: 6px 8px;
+            padding: 6px 7px;
             border-radius: 6px;
             font-family: inherit;
-            font-size: 11.5px;
+            font-size: 11px;
             outline: none;
             cursor: pointer;
         }
 
-        .alerts-list {
-            display: flex;
-            flex-direction: column;
-            padding: 12px;
-            gap: 10px;
-        }
+        .alerts-list { display: flex; flex-direction: column; padding: 11px; gap: 9px; }
 
         .alert-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 14px 15px;
+            border-radius: 11px;
+            padding: 13px 14px;
             cursor: pointer;
-            transition: all 0.22s ease;
+            transition: all 0.2s ease;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
         }
-
-        .alert-card:hover {
-            transform: translateY(-1px);
-            border-color: rgba(255, 255, 255, 0.16);
-        }
-
+        .alert-card:hover { border-color: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
         .alert-card.selected {
             border-color: #6366f1;
             background: rgba(99, 102, 241, 0.08);
             box-shadow: 0 0 15px var(--accent-glow);
         }
-
         .alert-card.critical { border-left: 4px solid var(--critical); }
         .alert-card.high { border-left: 4px solid var(--high); }
         .alert-card.medium { border-left: 4px solid var(--medium); }
         .alert-card.low { border-left: 4px solid var(--low); }
 
-        .alert-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .alert-card-header { display: flex; justify-content: space-between; align-items: center; }
+        .alert-tier { font-size: 10px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.7px; color: var(--text-secondary); }
+        .alert-time { font-size: 11px; color: var(--text-secondary); }
+        .alert-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+        .alert-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; gap: 6px; }
+        .alert-ip { font-size: 11.5px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
 
-        .alert-tier {
-            font-size: 10px;
-            text-transform: uppercase;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            color: var(--text-secondary);
-        }
-
-        .alert-time {
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
-        .alert-title {
-            font-size: 13.5px;
-            font-weight: 600;
-            line-height: 1.35;
-        }
-
-        .alert-card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 2px;
-            gap: 6px;
-        }
-
-        .alert-ip {
-            font-size: 11.5px;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .badge-group {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .alert-badge {
-            font-size: 9px;
-            text-transform: uppercase;
-            font-weight: 700;
-            padding: 3px 7px;
-            border-radius: 4px;
-        }
-
+        .badge-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .alert-badge { font-size: 9px; text-transform: uppercase; font-weight: 700; padding: 3px 7px; border-radius: 4px; }
         .alert-badge.critical { background: var(--critical-glow); color: var(--critical); }
         .alert-badge.high { background: var(--high-glow); color: var(--high); }
         .alert-badge.medium { background: var(--medium-glow); color: var(--medium); }
         .alert-badge.low { background: var(--low-glow); color: var(--low); }
 
-        .dedup-badge {
-            background: rgba(99, 102, 241, 0.22);
-            color: #a5b4fc;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 4px;
-        }
+        .dedup-badge { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .conf-mini { background: rgba(6, 182, 212, 0.16); color: #67e8f9; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+        .status-mini { font-size: 9px; padding: 2px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: var(--text-secondary); }
 
-        .status-mini {
-            font-size: 9px;
-            padding: 2px 6px;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-secondary);
-        }
+        .detail-panel { display: flex; flex-direction: column; overflow-y: auto; background: rgba(10, 15, 30, 0.1); }
+        .detail-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); gap: 14px; }
+        .detail-placeholder i { font-size: 46px; color: rgba(99, 102, 241, 0.28); }
 
-        .detail-panel {
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            background: rgba(10, 15, 30, 0.1);
-        }
-
-        .detail-placeholder {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100%;
-            color: var(--text-secondary);
-            gap: 14px;
-        }
-
-        .detail-placeholder i {
-            font-size: 46px;
-            color: rgba(99, 102, 241, 0.25);
-        }
-
-        .detail-content {
-            padding: 28px 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 22px;
-        }
-
+        .detail-content { padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
         .detail-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             gap: 16px;
             border-bottom: 1px solid var(--card-border);
-            padding-bottom: 20px;
+            padding-bottom: 18px;
             flex-wrap: wrap;
         }
-
-        .detail-meta-left {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .detail-title {
-            font-size: 21px;
-            font-weight: 700;
-            font-family: 'Space Grotesk', sans-serif;
-        }
-
-        .detail-desc {
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-
-        .detail-pills {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+        .detail-meta-left { display: flex; flex-direction: column; gap: 8px; }
+        .detail-title { font-size: 20px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+        .detail-desc { font-size: 12.5px; color: var(--text-secondary); }
+        .detail-pills { display: flex; gap: 7px; flex-wrap: wrap; }
 
         .pill {
             display: flex;
             align-items: center;
-            gap: 6px;
-            padding: 5px 11px;
+            gap: 5px;
+            padding: 4px 10px;
             border-radius: 6px;
             font-size: 11.5px;
             font-weight: 600;
             border: 1px solid rgba(255, 255, 255, 0.08);
             background: rgba(255, 255, 255, 0.03);
         }
-
         .pill.severity-critical { border-color: var(--critical); color: var(--critical); background: var(--critical-glow); }
         .pill.severity-high { border-color: var(--high); color: var(--high); background: var(--high-glow); }
         .pill.severity-medium { border-color: var(--medium); color: var(--medium); background: var(--medium-glow); }
         .pill.severity-low { border-color: var(--low); color: var(--low); background: var(--low-glow); }
         .pill.status-badge { color: var(--text-primary); background: rgba(99, 102, 241, 0.12); border-color: rgba(99, 102, 241, 0.32); }
 
-        .detail-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+        .detail-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
         .btn {
-            padding: 8px 13px;
+            padding: 7px 12px;
             border-radius: 8px;
             font-family: inherit;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -511,29 +365,22 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            text-decoration: none;
         }
-
-        .btn:hover { background: rgba(255, 255, 255, 0.11); }
+        .btn:hover { background: rgba(255, 255, 255, 0.12); }
         .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
-        .btn-success:hover { background: #0d9488; }
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #06b6d4); border: none; color: #fff; }
 
         .section-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: 14px;
-            padding: 20px 22px;
+            padding: 18px 20px;
             backdrop-filter: blur(12px);
         }
-
-        .section-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-
+        .section-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; flex-wrap: wrap; gap: 8px; }
         .section-card-title {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.9px;
@@ -542,69 +389,129 @@
             align-items: center;
             gap: 8px;
         }
-
         .section-card-title i { color: #6366f1; }
 
         .ai-analyst-panel {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.07), rgba(6, 182, 212, 0.04));
-            border-color: rgba(99, 102, 241, 0.26);
+            border-color: rgba(99, 102, 241, 0.28);
         }
-
         .ai-badge {
             background: linear-gradient(135deg, #6366f1, #06b6d4);
             color: white;
             font-size: 9px;
             font-weight: 800;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 4px;
             text-transform: uppercase;
         }
 
-        .mitre-tags {
+        /* Confidence Meter */
+        .confidence-bar-wrap {
             display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
             margin-bottom: 14px;
         }
+        .confidence-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4, #6366f1, #10b981);
+            border-radius: 6px;
+            transition: width 0.4s ease;
+        }
 
+        .mitre-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
         .mitre-tag {
             background: rgba(244, 63, 94, 0.12);
-            color: var(--critical);
-            border: 1px solid rgba(244, 63, 94, 0.24);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.26);
             padding: 4px 10px;
             border-radius: 6px;
             font-size: 11px;
             font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
+        .mitre-tag:hover { background: rgba(244, 63, 94, 0.22); }
 
-        .narrative-text {
-            font-size: 14px;
-            line-height: 1.65;
-            color: var(--text-primary);
-            margin-bottom: 16px;
-        }
-
-        .mitigation-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .mitigation-list li {
-            font-size: 13px;
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            line-height: 1.5;
-        }
-
+        .narrative-text { font-size: 13.8px; line-height: 1.62; color: var(--text-primary); margin-bottom: 15px; }
+        .mitigation-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+        .mitigation-list li { font-size: 12.8px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.48; }
         .mitigation-list li i { color: var(--success); margin-top: 3px; }
 
-        /* Analyst Notes */
+        /* XAI Reasoning & Agent Trace */
+        .xai-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 16px;
+        }
+        .xai-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .xai-list li {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid #06b6d4;
+            padding: 8px 11px;
+            border-radius: 0 6px 6px 0;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+        .trace-steps { display: flex; flex-direction: column; gap: 7px; }
+        .trace-step {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: 11.5px;
+        }
+        .trace-step-top { display: flex; justify-content: space-between; font-weight: 700; color: #a5b4fc; margin-bottom: 3px; }
+        .trace-step-desc { color: var(--text-secondary); line-height: 1.4; }
+
+        /* Tables */
+        .evidence-table-container { overflow-x: auto; border-radius: 8px; border: 1px solid var(--card-border); }
+        .evidence-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+        .evidence-table th { background: rgba(255, 255, 255, 0.03); padding: 9px 12px; font-weight: 600; border-bottom: 1px solid var(--card-border); color: var(--text-secondary); }
+        .evidence-table td { padding: 9px 12px; border-bottom: 1px solid var(--card-border); vertical-align: middle; }
+        .evidence-table tr:last-child td { border-bottom: none; }
+
+        .ioc-code {
+            font-family: Consolas, Monaco, monospace;
+            background: rgba(99, 102, 241, 0.12);
+            color: #c7d2fe;
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-size: 11.5px;
+        }
+
+        .verdict-pill { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; }
+        .verdict-malicious { background: var(--critical-glow); color: var(--critical); }
+        .verdict-suspicious { background: var(--medium-glow); color: var(--medium); }
+        .verdict-clean, .verdict-internal { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+
+        .raw-log-block {
+            font-family: Consolas, Monaco, monospace;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            word-break: break-all;
+            white-space: pre-wrap;
+            color: #38bdf8;
+        }
+
         .note-textarea {
             width: 100%;
-            min-height: 74px;
+            min-height: 68px;
             background: rgba(0, 0, 0, 0.25);
             border: 1px solid var(--card-border);
             border-radius: 8px;
@@ -615,139 +522,61 @@
             resize: vertical;
             outline: none;
         }
-
         .note-textarea:focus { border-color: #6366f1; }
 
-        .evidence-table-container {
-            overflow-x: auto;
-            border-radius: 8px;
-            border: 1px solid var(--card-border);
-        }
-
-        .evidence-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 12.5px;
-        }
-
-        .evidence-table th {
-            background: rgba(255, 255, 255, 0.03);
-            padding: 10px 14px;
-            font-weight: 600;
-            border-bottom: 1px solid var(--card-border);
-            color: var(--text-secondary);
-        }
-
-        .evidence-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--card-border);
-            vertical-align: top;
-        }
-
-        .evidence-table tr:last-child td { border-bottom: none; }
-
-        .raw-log-block {
-            font-family: Consolas, Monaco, monospace;
-            background: rgba(0, 0, 0, 0.35);
-            padding: 6px 9px;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            font-size: 11px;
-            word-break: break-all;
-            white-space: pre-wrap;
-            color: #38bdf8;
-        }
-
-        .ask-ai-container { display: flex; flex-direction: column; gap: 12px; }
+        .ask-ai-container { display: flex; flex-direction: column; gap: 10px; }
         .ask-ai-chat {
             background: rgba(0, 0, 0, 0.22);
             border-radius: 8px;
-            padding: 14px;
-            min-height: 80px;
-            max-height: 260px;
+            padding: 13px;
+            min-height: 74px;
+            max-height: 240px;
             overflow-y: auto;
             font-size: 13px;
             border: 1px solid var(--card-border);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
         }
-
-        .ai-chat-bubble {
-            padding: 8px 12px;
-            border-radius: 8px;
-            line-height: 1.55;
-            max-width: 90%;
-            white-space: pre-wrap;
-        }
-
-        .ai-chat-bubble.user {
-            background: rgba(99, 102, 241, 0.16);
-            border: 1px solid rgba(99, 102, 241, 0.32);
-            align-self: flex-end;
-            color: var(--text-primary);
-        }
-
-        .ai-chat-bubble.assistant {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--card-border);
-            align-self: flex-start;
-            color: #38bdf8;
-        }
-
+        .ai-chat-bubble { padding: 8px 12px; border-radius: 8px; line-height: 1.5; max-width: 90%; white-space: pre-wrap; }
+        .ai-chat-bubble.user { background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.32); align-self: flex-end; }
+        .ai-chat-bubble.assistant { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border); align-self: flex-start; color: #38bdf8; }
         .ask-ai-input-row { display: flex; gap: 10px; }
         .ask-ai-input {
             flex: 1;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--card-border);
             border-radius: 8px;
-            padding: 10px 14px;
+            padding: 9px 13px;
             color: var(--text-primary);
             font-family: inherit;
             font-size: 13px;
             outline: none;
         }
-        .ask-ai-input:focus { border-color: #6366f1; }
 
-        .btn-ai {
-            background: linear-gradient(135deg, #6366f1, #06b6d4);
-            border: none;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 24px;
-            padding: 28px;
-            overflow-y: auto;
-        }
-
-        .chart-card {
-            background: var(--card-bg);
+        /* Full-width Views (Feed Logs & Threat Intel Scanner & Metrics) */
+        .page-view { padding: 28px 34px; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; }
+        .scenario-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .scenario-card {
+            background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 22px;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
             display: flex;
             flex-direction: column;
-            height: 300px;
+            gap: 6px;
         }
+        .scenario-card:hover { border-color: #6366f1; background: rgba(99, 102, 241, 0.07); transform: translateY(-2px); }
+        .scenario-card h4 { font-size: 13.5px; color: var(--text-primary); }
+        .scenario-card p { font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; }
 
-        .chart-card h3 {
-            font-size: 14px;
-            color: var(--text-secondary);
-            margin-bottom: 14px;
-        }
-
+        .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; padding: 26px; overflow-y: auto; }
+        .chart-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 20px; height: 290px; display: flex; flex-direction: column; }
+        .chart-card h3 { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px; }
         .chart-wrapper { position: relative; width: 100%; height: 82%; }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -755,23 +584,35 @@
     <div class="app-container">
         <sidebar>
             <div class="logo">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span>Mini SIEM v2.5</span>
+                <i class="fa-solid fa-robot"></i>
+                <span>Agentic SIEM v3.0</span>
             </div>
 
-            <div class="menu-label">SOC Operations</div>
+            <div class="menu-label">SOC Workbench</div>
             <ul class="nav-list">
                 <li class="nav-item active" id="nav-alerts" onclick="switchView('alerts')">
                     <span class="nav-item-left">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                        <span>Incidents & Alerts</span>
+                        <i class="fa-solid fa-shield-virus"></i>
+                        <span>Incidents & Triage</span>
                     </span>
                     <span class="nav-counter" id="open-alerts-badge">0</span>
+                </li>
+                <li class="nav-item" id="nav-ingest" onclick="switchView('ingest')">
+                    <span class="nav-item-left">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Feed Security Logs</span>
+                    </span>
+                </li>
+                <li class="nav-item" id="nav-ti" onclick="switchView('ti')">
+                    <span class="nav-item-left">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>IOC Threat Lookup</span>
+                    </span>
                 </li>
                 <li class="nav-item" id="nav-metrics" onclick="switchView('metrics')">
                     <span class="nav-item-left">
                         <i class="fa-solid fa-chart-line"></i>
-                        <span>Metrics & Trends</span>
+                        <span>SOC Metrics</span>
                     </span>
                 </li>
             </ul>
@@ -779,19 +620,23 @@
             <div class="telemetry-box">
                 <div class="status-pill" id="ollama-status-pill">
                     <div class="pulse-dot"></div>
-                    <span id="ollama-status-text">Checking Ollama...</span>
+                    <span id="ollama-status-text">Checking Agentic AI...</span>
                 </div>
                 <div class="telemetry-row">
                     <span>Normalized Logs</span>
                     <strong id="tel-events">0</strong>
                 </div>
                 <div class="telemetry-row">
-                    <span>AI Queue (Wait / Done)</span>
+                    <span>Agent Queue (Wait/Done)</span>
                     <strong id="tel-ai-queue">0 / 0</strong>
                 </div>
                 <div class="telemetry-row">
-                    <span>LLM Model</span>
+                    <span>Local LLM</span>
                     <strong id="tel-model">-</strong>
+                </div>
+                <div class="telemetry-row">
+                    <span>VT / AbuseIPDB</span>
+                    <strong id="tel-ti-mode">-</strong>
                 </div>
             </div>
         </sidebar>
@@ -800,25 +645,27 @@
             <header>
                 <div class="search-container">
                     <i class="fa-solid fa-magnifying-glass" style="color: var(--text-secondary);"></i>
-                    <input type="text" id="search-input" placeholder="Search by IP, title, user, MITRE tactic, rule ID...">
+                    <input type="text" id="search-input" placeholder="Search alerts by IP, title, user, MITRE technique, rule ID...">
                 </div>
-                <div class="user-panel">
-                    <div style="text-align: right;">
-                        <div style="font-weight: 600; font-size: 14px;">SOC Analyst</div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">Tier 1/2 Workbench</div>
+                <div class="header-right">
+                    <div class="defang-toggle" id="defang-toggle-btn" onclick="toggleDefangMode()" title="Defang malicious IPs & URLs for safe reporting">
+                        <i class="fa-solid fa-shield-cat"></i>
+                        <span id="defang-toggle-label">Safe Defang: ON</span>
                     </div>
-                    <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #6366f1, #06b6d4); border-radius: 50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size: 13px;">
-                        SA
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: 13.5px;">Agentic SOC Analyst</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Autonomous Tier-2</div>
                     </div>
                 </div>
             </header>
 
+            <!-- VIEW 1: INCIDENTS & TRIAGE -->
             <div class="content-area" id="view-alerts">
                 <div class="alerts-panel">
                     <div class="panel-header">
                         <div class="panel-header-top">
-                            <span class="panel-title">Alert Queue</span>
-                            <span style="font-size:11px; color:var(--text-secondary);" id="alert-list-count">0 items</span>
+                            <span class="panel-title">Incident Queue</span>
+                            <span style="font-size:11px; color:var(--text-secondary);" id="alert-list-count">0 shown</span>
                         </div>
                         <div class="panel-filters">
                             <select class="filter-select" id="severity-filter" onchange="loadAlerts()">
@@ -846,8 +693,8 @@
 
                 <div class="detail-panel">
                     <div class="detail-placeholder" id="detail-placeholder">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <p>Select an alert from the left queue to begin incident investigation</p>
+                        <i class="fa-solid fa-robot"></i>
+                        <p>Select an incident from the queue or feed logs to launch Agentic AI investigation</p>
                     </div>
 
                     <div class="detail-content hidden" id="detail-content">
@@ -858,7 +705,7 @@
                                 <div class="detail-pills">
                                     <span class="pill" id="det-severity">Severity</span>
                                     <span class="pill" id="det-tier">Tier</span>
-                                    <span class="pill" id="det-dedup">Occurrences: 1</span>
+                                    <span class="pill" id="det-dedup">Occurrences: ×1</span>
                                     <span class="pill status-badge" id="det-status">Status: New</span>
                                 </div>
                             </div>
@@ -866,43 +713,111 @@
                                 <button class="btn btn-success" onclick="updateAlertStatus('Acknowledged')">
                                     <i class="fa-solid fa-check"></i> Acknowledge
                                 </button>
-                                <button class="btn" onclick="updateAlertStatus('False Positive')" title="Suppresses repeat alerts for 10m">
+                                <button class="btn" onclick="updateAlertStatus('False Positive')">
                                     <i class="fa-solid fa-ban"></i> False Positive
                                 </button>
-                                <button class="btn" onclick="exportIncidentReport()">
-                                    <i class="fa-solid fa-file-arrow-down"></i> Export .MD
+                                <button class="btn btn-primary" onclick="exportReport('html')" title="Open printable executive report (Save as PDF)">
+                                    <i class="fa-solid fa-file-pdf"></i> Report (PDF/HTML)
+                                </button>
+                                <button class="btn" onclick="exportReport('md')">
+                                    <i class="fa-solid fa-file-lines"></i> .MD
+                                </button>
+                                <button class="btn" onclick="exportReport('json')">
+                                    <i class="fa-solid fa-code"></i> .JSON
                                 </button>
                             </div>
                         </div>
 
-                        <!-- AI Analyst Panel -->
+                        <!-- Agentic AI Summary + Confidence + MITRE ATT&CK -->
                         <div class="section-card ai-analyst-panel">
                             <div class="section-card-header">
                                 <div class="section-card-title">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                    <span>AI Incident Triage (Tier C)</span>
+                                    <span>Agentic AI Investigation & MITRE ATT&CK</span>
                                     <span class="ai-badge" id="det-ai-state">AI Analyst</span>
                                 </div>
                                 <button class="btn" style="padding:5px 10px; font-size:11.5px;" onclick="reanalyzeAlert()">
-                                    <i class="fa-solid fa-rotate-right"></i> Re-analyze
+                                    <i class="fa-solid fa-rotate-right"></i> Re-run Agent
                                 </button>
                             </div>
+
+                            <!-- Severity & Confidence Meter -->
+                            <div class="confidence-bar-wrap">
+                                <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">AI Confidence:</span>
+                                <div class="confidence-track">
+                                    <div class="confidence-fill" id="det-conf-bar" style="width: 0%;"></div>
+                                </div>
+                                <span style="font-size:12.5px; font-weight:700; color:#67e8f9;" id="det-conf-label">Pending</span>
+                            </div>
+
                             <div class="mitre-tags" id="det-mitre"></div>
-                            <div class="narrative-text" id="det-narrative">Queued for AI analysis...</div>
-                            <h4 style="font-size: 12.5px; font-weight: 700; margin-bottom: 9px; color: var(--text-secondary);">
+                            <div class="narrative-text" id="det-narrative">Queued for Agentic AI investigation...</div>
+
+                            <h4 style="font-size: 12px; font-weight: 700; margin-bottom: 8px; color: var(--text-secondary); text-transform:uppercase;">
                                 Recommended Containment & Remediation
                             </h4>
                             <ul class="mitigation-list" id="det-mitigation"></ul>
                         </div>
 
-                        <!-- Analyst Notes -->
+                        <!-- IOC & Threat Intelligence (VirusTotal & AbuseIPDB) -->
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <div class="section-card-title">
+                                    <i class="fa-solid fa-globe"></i>
+                                    <span>IOC & Threat Intelligence (VirusTotal & AbuseIPDB)</span>
+                                </div>
+                                <span style="font-size:11px; color:var(--text-secondary);">Click any indicator to copy defanged form</span>
+                            </div>
+                            <div class="evidence-table-container">
+                                <table class="evidence-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Indicator</th>
+                                            <th>Type</th>
+                                            <th>Verdict & Risk</th>
+                                            <th>VirusTotal</th>
+                                            <th>AbuseIPDB</th>
+                                            <th>Geo / ASN & Tags</th>
+                                            <th>Source</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="det-ioc-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Explainable AI: Why the AI Reached Its Conclusions + 5-Step Agent Trace -->
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <div class="section-card-title">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                    <span>Understanding Why the AI Reached Its Conclusions (Explainable AI)</span>
+                                </div>
+                            </div>
+                            <div class="xai-grid">
+                                <div>
+                                    <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); margin-bottom:8px;">
+                                        EVIDENCE & DECISION JUSTIFICATION
+                                    </div>
+                                    <ul class="xai-list" id="det-xai-list"></ul>
+                                </div>
+                                <div>
+                                    <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); margin-bottom:8px;">
+                                        5-STEP AUTONOMOUS AGENT TRACE
+                                    </div>
+                                    <div class="trace-steps" id="det-agent-trace"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SOC Analyst Notes -->
                         <div class="section-card">
                             <div class="section-card-header">
                                 <div class="section-card-title">
                                     <i class="fa-solid fa-clipboard-check"></i>
                                     <span>SOC Analyst Investigation Notes</span>
                                 </div>
-                                <button class="btn" style="padding:5px 12px; font-size:12px;" onclick="saveAnalystNote()">
+                                <button class="btn" style="padding:5px 12px;" onclick="saveAnalystNote()">
                                     <i class="fa-solid fa-floppy-disk"></i> <span id="save-note-label">Save Note</span>
                                 </button>
                             </div>
@@ -924,7 +839,7 @@
                                             <th>Time</th>
                                             <th>Source</th>
                                             <th>Event Name</th>
-                                            <th>Raw Log (XSS-Sanitized)</th>
+                                            <th>Raw Telemetry (XSS-Sanitized)</th>
                                         </tr>
                                     </thead>
                                     <tbody id="det-evidence-body"></tbody>
@@ -932,21 +847,20 @@
                             </div>
                         </div>
 
-                        <!-- Ask AI Intercom -->
+                        <!-- Ask AI SOC Lead -->
                         <div class="section-card">
                             <div class="section-card-header">
                                 <div class="section-card-title">
                                     <i class="fa-solid fa-comments"></i>
-                                    <span>Ask AI SOC Lead</span>
+                                    <span>Interactive AI SOC Lead Q&A</span>
                                 </div>
                             </div>
                             <div class="ask-ai-container">
                                 <div class="ask-ai-chat" id="ask-ai-chat-window"></div>
                                 <div class="ask-ai-input-row">
-                                    <input type="text" class="ask-ai-input" id="ask-ai-question" placeholder="Ask AI: 'Explain this attack payload' or 'How do I block this IP on the firewall?'">
-                                    <button class="btn-ai" onclick="askAICustom()">
-                                        <i class="fa-solid fa-paper-plane"></i>
-                                        <span>Ask AI</span>
+                                    <input type="text" class="ask-ai-input" id="ask-ai-question" placeholder="Ask AI: 'Explain this attack chain' or 'Give me firewall containment commands'">
+                                    <button class="btn btn-primary" onclick="askAICustom()">
+                                        <i class="fa-solid fa-paper-plane"></i> Ask AI
                                     </button>
                                 </div>
                             </div>
@@ -955,6 +869,83 @@
                 </div>
             </div>
 
+            <!-- VIEW 2: FEED SECURITY LOGS -->
+            <div class="page-view hidden" id="view-ingest">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-card-title">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>1-Click Attack Scenario Injection (Instant Agentic Triage)</span>
+                        </div>
+                    </div>
+                    <div class="scenario-grid">
+                        <div class="scenario-card" onclick="injectScenario('apt_killchain')">
+                            <h4><i class="fa-solid fa-skull-crossbones" style="color:var(--critical);"></i> Multi-Stage APT Kill-Chain</h4>
+                            <p>SQLi initial access + Encoded PowerShell dropper + Registry Run key + 84 MB SFTP Exfiltration.</p>
+                        </div>
+                        <div class="scenario-card" onclick="injectScenario('ssh_bruteforce')">
+                            <h4><i class="fa-solid fa-key" style="color:var(--high);"></i> SSH Root Brute-Force</h4>
+                            <p>Rapid burst of 6 failed SSH root logins from known malicious scanner 185.190.140.22.</p>
+                        </div>
+                        <div class="scenario-card" onclick="injectScenario('endpoint_mimikatz')">
+                            <h4><i class="fa-solid fa-memory" style="color:var(--critical);"></i> Mimikatz LSASS Dump</h4>
+                            <p>Endpoint privilege::debug & lsadump::sam execution with SHA-256 malware indicator.</p>
+                        </div>
+                        <div class="scenario-card" onclick="injectScenario('portscan_c2')">
+                            <h4><i class="fa-solid fa-radar" style="color:var(--medium);"></i> Port Scan Reconnaissance</h4>
+                            <p>9 blocked TCP SYN probes across sensitive admin ports from 203.0.113.5.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-card-title">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>Paste Raw Security Logs or Upload Log File (.log / .txt / .json)</span>
+                        </div>
+                        <select class="filter-select" id="ingest-source-hint" style="width:180px;">
+                            <option value="auto">Format: Auto-Detect</option>
+                            <option value="web">Apache / Nginx Web</option>
+                            <option value="auth">Linux SSH Syslog</option>
+                            <option value="network">NetFlow TSV</option>
+                            <option value="endpoint">Endpoint JSON</option>
+                        </select>
+                    </div>
+                    <textarea class="note-textarea" id="ingest-raw-text" style="min-height:160px; font-family:Consolas,monospace; font-size:12px;" placeholder='Paste one or multiple log lines here (e.g. Apache access logs, SSH Failed password lines, Endpoint JSON, or custom firewall alerts)...'></textarea>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:12px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <input type="file" id="ingest-file-input" accept=".log,.txt,.json" style="font-size:12px; color:var(--text-secondary);">
+                            <button class="btn" onclick="uploadLogFile()"><i class="fa-solid fa-upload"></i> Upload & Analyze File</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="submitPastedLogs()">
+                            <i class="fa-solid fa-play"></i> Feed Logs into Agentic SIEM
+                        </button>
+                    </div>
+                    <div id="ingest-result-msg" style="margin-top:12px; font-size:13px; color:#34d399;"></div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: ON-DEMAND IOC THREAT INTELLIGENCE SCANNER -->
+            <div class="page-view hidden" id="view-ti">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-card-title">
+                            <i class="fa-solid fa-magnifying-glass-chart"></i>
+                            <span>VirusTotal & AbuseIPDB Threat Intelligence Scanner</span>
+                        </div>
+                    </div>
+                    <div class="ask-ai-input-row">
+                        <input type="text" class="ask-ai-input" id="ti-lookup-input" placeholder="Enter IPv4, Domain, URL, or SHA256/MD5 hash (e.g. 185.190.140.22, malware-download-site.com, or defanged 203.0.113[.]5)">
+                        <button class="btn btn-primary" onclick="runIocLookup()">
+                            <i class="fa-solid fa-satellite-dish"></i> Scan Indicator
+                        </button>
+                    </div>
+                    <div id="ti-lookup-result" style="margin-top:18px;"></div>
+                </div>
+            </div>
+
+            <!-- VIEW 4: METRICS -->
             <div class="metrics-grid hidden" id="view-metrics">
                 <div class="chart-card">
                     <h3>Normalized Events by Source</h3>
@@ -965,7 +956,7 @@
                     <div class="chart-wrapper"><canvas id="severityChart"></canvas></div>
                 </div>
                 <div class="chart-card">
-                    <h3>Detection Engine Trigger Ratio (Tier A vs Tier B)</h3>
+                    <h3>Detection Trigger Ratio (Tier A vs Tier B)</h3>
                     <div class="chart-wrapper"><canvas id="tierChart"></canvas></div>
                 </div>
                 <div class="chart-card">
@@ -978,6 +969,8 @@
 
     <script>
         let currentAlertId = null;
+        let currentAlertData = null;
+        let defangMode = true;
         let searchDebounce = null;
         let detailPollTimer = null;
         const socket = io();
@@ -992,6 +985,27 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function defangClient(str) {
+            if (!str || !defangMode) return str || '';
+            return String(str)
+                .replace(/https:\/\//gi, 'hxxps://')
+                .replace(/http:\/\//gi, 'hxxp://')
+                .replace(/\b(?!10\.|127\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)(\d{1,3}\.\d{1,3}\.\d{1,3})\.(\d{1,3})\b/g, '$1[.]$2');
+        }
+
+        function toggleDefangMode() {
+            defangMode = !defangMode;
+            const btn = document.getElementById('defang-toggle-btn');
+            const lbl = document.getElementById('defang-toggle-label');
+            btn.classList.toggle('off', !defangMode);
+            lbl.innerText = defangMode ? 'Safe Defang: ON' : 'Safe Defang: OFF';
+            if (currentAlertData) renderAnalysisFields(currentAlertData);
+        }
+
+        function copyText(txt) {
+            navigator.clipboard.writeText(txt);
+        }
+
         function formatTime(isoStr) {
             if (!isoStr) return '-';
             const d = new Date(isoStr);
@@ -1002,8 +1016,10 @@
         function renderCardInner(alert) {
             const sev = (alert.severity || 'low').toLowerCase();
             const dedup = alert.dedup_count || 1;
+            const conf = alert.confidence_score;
             const timeStr = formatTime(alert.last_seen || alert.timestamp);
-            const hostStr = alert.source_ip || (alert.user ? `User: ${alert.user}` : 'Local Host');
+            const hostRaw = alert.source_ip || (alert.user ? `User: ${alert.user}` : 'Local Host');
+            const hostStr = defangMode ? defangClient(hostRaw) : hostRaw;
 
             return `
                 <div class="alert-card-header">
@@ -1017,6 +1033,7 @@
                         ${escapeHtml(hostStr)}
                     </span>
                     <span class="badge-group">
+                        ${conf ? `<span class="conf-mini">${conf}%</span>` : ''}
                         ${dedup > 1 ? `<span class="dedup-badge">×${dedup}</span>` : ''}
                         <span class="status-mini">${escapeHtml(alert.status || 'New')}</span>
                         <span class="alert-badge ${escapeHtml(sev)}">${escapeHtml(sev)}</span>
@@ -1062,9 +1079,6 @@
         socket.on('new_alert', (alert) => {
             upsertAlertCard(alert, true);
             refreshTelemetry();
-            if (!document.getElementById('view-metrics').classList.contains('hidden')) {
-                updateMetricsCharts();
-            }
         });
 
         socket.on('alert_updated', (alert) => {
@@ -1076,18 +1090,12 @@
         });
 
         function switchView(viewName) {
-            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-            document.getElementById(`nav-${viewName}`).classList.add('active');
-
-            if (viewName === 'alerts') {
-                document.getElementById('view-alerts').classList.remove('hidden');
-                document.getElementById('view-metrics').classList.add('hidden');
-                loadAlerts();
-            } else {
-                document.getElementById('view-alerts').classList.add('hidden');
-                document.getElementById('view-metrics').classList.remove('hidden');
-                updateMetricsCharts();
-            }
+            ['alerts', 'ingest', 'ti', 'metrics'].forEach(v => {
+                document.getElementById(`nav-${v}`).classList.toggle('active', v === viewName);
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+            });
+            if (viewName === 'alerts') loadAlerts();
+            if (viewName === 'metrics') updateMetricsCharts();
         }
 
         function loadAlerts() {
@@ -1108,9 +1116,10 @@
         }
 
         function renderAnalysisFields(alert) {
+            currentAlertData = alert;
             const sev = (alert.severity || 'low').toLowerCase();
             document.getElementById('det-title').innerText = alert.title || 'Untitled Alert';
-            document.getElementById('det-desc').innerText = alert.description || '';
+            document.getElementById('det-desc').innerText = defangClient(alert.description || '');
             document.getElementById('det-severity').innerText = `Severity: ${alert.severity}`;
             document.getElementById('det-severity').className = `pill severity-${sev}`;
             document.getElementById('det-tier').innerText = alert.tier;
@@ -1118,15 +1127,28 @@
             document.getElementById('det-status').innerText = `Status: ${alert.status}`;
 
             const aiStateBadge = document.getElementById('det-ai-state');
-            if (alert.ai_job) {
-                aiStateBadge.innerText = `AI: ${alert.ai_job.state.toUpperCase()}`;
-            } else {
-                aiStateBadge.innerText = 'AI Analyst';
-            }
+            aiStateBadge.innerText = alert.ai_job ? `AGENT: ${alert.ai_job.state.toUpperCase()}` : 'AGENTIC AI';
 
+            // Confidence Meter
+            const confScore = alert.confidence_score || 0;
+            document.getElementById('det-conf-bar').style.width = `${confScore}%`;
+            const confTier = confScore >= 80 ? 'High' : (confScore >= 55 ? 'Medium' : (confScore > 0 ? 'Low' : 'Pending'));
+            document.getElementById('det-conf-label').innerText = confScore ? `${confScore}% (${confTier})` : 'Calculating...';
+
+            // MITRE ATT&CK Techniques
             const mitreContainer = document.getElementById('det-mitre');
             mitreContainer.innerHTML = '';
-            if (alert.mitre_tactics) {
+            if (alert.mitre_techniques && alert.mitre_techniques.length > 0) {
+                alert.mitre_techniques.forEach(m => {
+                    const aTag = document.createElement('a');
+                    aTag.className = 'mitre-tag';
+                    aTag.href = m.url || '#';
+                    aTag.target = '_blank';
+                    aTag.rel = 'noopener noreferrer';
+                    aTag.innerHTML = `<i class="fa-solid fa-crosshairs"></i> <span>${escapeHtml(m.id)} • ${escapeHtml(m.name)} (${escapeHtml(m.tactic)})</span>`;
+                    mitreContainer.appendChild(aTag);
+                });
+            } else if (alert.mitre_tactics) {
                 alert.mitre_tactics.split(',').forEach(tag => {
                     if (!tag.trim()) return;
                     const span = document.createElement('span');
@@ -1135,28 +1157,25 @@
                     mitreContainer.appendChild(span);
                 });
             } else {
-                const span = document.createElement('span');
-                span.className = 'mitre-tag';
-                span.style.background = 'rgba(255,255,255,0.05)';
-                span.style.color = 'var(--text-secondary)';
-                span.style.borderColor = 'var(--card-border)';
-                span.innerText = (alert.ai_job && alert.ai_job.state === 'failed') ? 'AI Analysis Failed' : 'Triage Queued';
-                mitreContainer.appendChild(span);
+                mitreContainer.innerHTML = `<span class="mitre-tag" style="background:rgba(255,255,255,0.05); color:var(--text-secondary); border-color:var(--card-border);">Mapping MITRE ATT&CK...</span>`;
             }
 
+            // Narrative (Defang-aware)
             const narrativeEl = document.getElementById('det-narrative');
             if (alert.llm_narrative) {
-                narrativeEl.innerText = alert.llm_narrative;
+                narrativeEl.innerText = defangMode ? (alert.defanged_narrative || defangClient(alert.llm_narrative)) : alert.llm_narrative;
             } else if (alert.ai_job && alert.ai_job.state === 'failed') {
-                narrativeEl.innerText = `Automated triage failed (${alert.ai_job.last_error || 'Ollama offline'}). Click 'Re-analyze' once Ollama is running.`;
+                narrativeEl.innerText = `Agentic triage failed (${alert.ai_job.last_error || 'Ollama offline'}). Click 'Re-run Agent' once Ollama is active.`;
             } else {
-                narrativeEl.innerText = 'Queued for AI Worker (Ollama) log correlation & triage...';
+                narrativeEl.innerText = 'Autonomous Agentic AI is extracting IOCs, querying VirusTotal/AbuseIPDB, and synthesizing incident findings...';
             }
 
+            // Mitigation
             const mitContainer = document.getElementById('det-mitigation');
             mitContainer.innerHTML = '';
-            if (alert.llm_mitigation) {
-                alert.llm_mitigation.split('\n').forEach(line => {
+            const mitSrc = defangMode ? (alert.defanged_mitigation || alert.llm_mitigation) : alert.llm_mitigation;
+            if (mitSrc) {
+                mitSrc.split('\n').forEach(line => {
                     const clean = line.replace(/^-\s*/, '').trim();
                     if (!clean) return;
                     const li = document.createElement('li');
@@ -1164,23 +1183,84 @@
                     mitContainer.appendChild(li);
                 });
             } else {
-                mitContainer.innerHTML = `<li><i class="fa-solid fa-clock" style="color:var(--text-secondary);"></i> <span>Awaiting remediation checklist from AI Analyst...</span></li>`;
+                mitContainer.innerHTML = `<li><i class="fa-solid fa-spinner fa-spin" style="color:var(--text-secondary);"></i> <span>Generating containment & remediation plan...</span></li>`;
             }
 
+            // IOC & Threat Intelligence Table
+            const iocBody = document.getElementById('det-ioc-body');
+            iocBody.innerHTML = '';
+            if (alert.ioc_summary && alert.ioc_summary.length > 0) {
+                alert.ioc_summary.forEach(i => {
+                    const disp = defangMode ? i.defanged : i.ioc;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <span class="ioc-code" style="cursor:pointer;" onclick="copyText('${escapeHtml(i.defanged)}')" title="Click to copy defanged IOC">
+                                ${escapeHtml(disp)} <i class="fa-regular fa-copy" style="font-size:10px; opacity:0.7;"></i>
+                            </span>
+                        </td>
+                        <td>${escapeHtml(i.type.toUpperCase())}</td>
+                        <td><span class="verdict-pill verdict-${escapeHtml(i.verdict)}">${escapeHtml(i.verdict)} (${i.risk_score}/100)</span></td>
+                        <td><strong>${i.vt_malicious}</strong> / ${i.vt_total}</td>
+                        <td><strong>${i.abuse_confidence}%</strong> (${i.abuse_reports} rpts)</td>
+                        <td>${escapeHtml(i.country)} — ${escapeHtml(i.isp)}<br><span style="color:var(--text-secondary); font-size:10.5px;">${escapeHtml((i.tags || []).join(', '))}</span></td>
+                        <td><span class="status-mini">${i.source_mode === 'live_api' ? 'LIVE API' : 'HYBRID SIM'}</span></td>
+                    `;
+                    iocBody.appendChild(tr);
+                });
+            } else {
+                iocBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-secondary);">No external network IOCs extracted (local host telemetry or awaiting Agent Step 2).</td></tr>`;
+            }
+
+            // XAI Reasoning & 5-Step Agent Trace
+            const xaiList = document.getElementById('det-xai-list');
+            xaiList.innerHTML = '';
+            if (alert.ai_reasoning && alert.ai_reasoning.length > 0) {
+                alert.ai_reasoning.forEach(r => {
+                    const li = document.createElement('li');
+                    li.innerText = defangClient(r);
+                    xaiList.appendChild(li);
+                });
+            } else {
+                xaiList.innerHTML = `<li style="color:var(--text-secondary);">Awaiting Agentic AI reasoning chain...</li>`;
+            }
+
+            const traceBox = document.getElementById('det-agent-trace');
+            traceBox.innerHTML = '';
+            if (alert.agent_trace && alert.agent_trace.length > 0) {
+                alert.agent_trace.forEach(st => {
+                    const div = document.createElement('div');
+                    div.className = 'trace-step';
+                    div.innerHTML = `
+                        <div class="trace-step-top">
+                            <span>Step ${st.step}: ${escapeHtml(st.title)}</span>
+                            <span>${st.duration_ms} ms</span>
+                        </div>
+                        <div class="trace-step-desc">${escapeHtml(st.summary)}</div>
+                    `;
+                    traceBox.appendChild(div);
+                });
+            } else {
+                traceBox.innerHTML = `<div class="trace-step"><div class="trace-step-desc">Agent execution trace will appear once investigation completes.</div></div>`;
+            }
+
+            // Analyst Notes
             const noteInput = document.getElementById('det-analyst-note');
             if (document.activeElement !== noteInput) {
                 noteInput.value = alert.analyst_note || '';
             }
 
+            // Correlated Evidence Table
             const tableBody = document.getElementById('det-evidence-body');
             tableBody.innerHTML = '';
             (alert.correlated_events || []).forEach(ev => {
+                const rawTxt = defangMode ? defangClient(ev.raw_message) : ev.raw_message;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td style="white-space: nowrap;">${formatTime(ev.timestamp)}</td>
                     <td><span class="alert-badge low">${escapeHtml(ev.source)}</span></td>
                     <td style="font-weight: 500;">${escapeHtml(ev.name)}</td>
-                    <td><div class="raw-log-block">${escapeHtml(ev.raw_message)}</div></td>
+                    <td><div class="raw-log-block">${escapeHtml(rawTxt)}</div></td>
                 `;
                 tableBody.appendChild(tr);
             });
@@ -1194,7 +1274,7 @@
 
             if (resetChat) {
                 document.getElementById('ask-ai-chat-window').innerHTML = `
-                    <div class="ai-chat-bubble assistant">Hello! Ask me any technical question about Alert #${id} (attack vector, verification steps, or containment commands).</div>
+                    <div class="ai-chat-bubble assistant">Hello! Ask me any technical question about Alert #${id} (IOC reputation, MITRE ATT&CK techniques, verification steps, or containment commands).</div>
                 `;
             }
 
@@ -1210,7 +1290,7 @@
                     if (!alert.llm_narrative && !(alert.ai_job && alert.ai_job.state === 'failed')) {
                         detailPollTimer = setTimeout(() => {
                             if (currentAlertId === id) selectAlert(id, false);
-                        }, 2500);
+                        }, 2200);
                     }
                 });
         }
@@ -1235,13 +1315,11 @@
             const note = document.getElementById('det-analyst-note').value;
             const label = document.getElementById('save-note-label');
             label.innerText = 'Saving...';
-
             fetch(`/api/alert/${currentAlertId}/note`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ note })
-            })
-            .then(() => {
+            }).then(() => {
                 label.innerText = 'Saved!';
                 setTimeout(() => { label.innerText = 'Save Note'; }, 1500);
             });
@@ -1250,7 +1328,7 @@
         function reanalyzeAlert() {
             if (!currentAlertId) return;
             const id = currentAlertId;
-            document.getElementById('det-narrative').innerText = 'Promoted to #1 VIP Priority Queue (AI analyzing in English)...';
+            document.getElementById('det-narrative').innerText = 'Promoted to #1 VIP Priority Queue (Agentic AI running 5-step investigation)...';
             fetch(`/api/alert/${id}/reanalyze`, { method: 'POST' })
                 .then(() => {
                     refreshTelemetry();
@@ -1261,9 +1339,112 @@
                 });
         }
 
-        function exportIncidentReport() {
+        function exportReport(fmt) {
             if (!currentAlertId) return;
-            window.open(`/api/alert/${currentAlertId}/export`, '_blank');
+            const defangParam = defangMode ? '1' : '0';
+            window.open(`/api/alert/${currentAlertId}/export?format=${fmt}&defang=${defangParam}`, '_blank');
+        }
+
+        // Log Feeding & Scenario Injection
+        function handleIngestResponse(res) {
+            const msgEl = document.getElementById('ingest-result-msg');
+            if (res.error) {
+                msgEl.style.color = 'var(--critical)';
+                msgEl.innerText = `Error: ${res.error}`;
+                return;
+            }
+            msgEl.style.color = '#34d399';
+            msgEl.innerText = `Ingested ${res.events_ingested} log event(s). Triggered Incident ID(s): ${res.alert_ids.join(', ') || 'None (benign)'}.`;
+            refreshTelemetry();
+            if (res.alert_ids && res.alert_ids.length > 0) {
+                const targetId = res.alert_ids[res.alert_ids.length - 1];
+                setTimeout(() => {
+                    switchView('alerts');
+                    selectAlert(targetId, true);
+                }, 400);
+            }
+        }
+
+        function injectScenario(scenario) {
+            fetch('/api/ingest_logs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ scenario })
+            })
+            .then(r => r.json())
+            .then(handleIngestResponse);
+        }
+
+        function submitPastedLogs() {
+            const raw_logs = document.getElementById('ingest-raw-text').value;
+            const source_hint = document.getElementById('ingest-source-hint').value;
+            fetch('/api/ingest_logs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ raw_logs, source_hint })
+            })
+            .then(r => r.json())
+            .then(handleIngestResponse);
+        }
+
+        function uploadLogFile() {
+            const fileInput = document.getElementById('ingest-file-input');
+            if (!fileInput.files.length) return;
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('source_hint', document.getElementById('ingest-source-hint').value);
+            fetch('/api/ingest_logs', { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(handleIngestResponse);
+        }
+
+        // On-Demand IOC Lookup
+        function runIocLookup() {
+            const ioc = document.getElementById('ti-lookup-input').value.trim();
+            if (!ioc) return;
+            const out = document.getElementById('ti-lookup-result');
+            out.innerHTML = `<span style="color:var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> Querying VirusTotal & AbuseIPDB...</span>`;
+
+            fetch('/api/ioc/lookup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ioc })
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (d.error) {
+                    out.innerHTML = `<span style="color:var(--critical);">${escapeHtml(d.error)}</span>`;
+                    return;
+                }
+                out.innerHTML = `
+                    <div class="evidence-table-container">
+                        <table class="evidence-table">
+                            <thead>
+                                <tr>
+                                    <th>Raw Indicator</th>
+                                    <th>Safe Defanged (Click to Copy)</th>
+                                    <th>Verdict & Risk</th>
+                                    <th>VirusTotal</th>
+                                    <th>AbuseIPDB</th>
+                                    <th>Country / ISP & Tags</th>
+                                    <th>Mode</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>${escapeHtml(d.ioc)}</strong> (${escapeHtml(d.type.toUpperCase())})</td>
+                                    <td><span class="ioc-code" style="cursor:pointer;" onclick="copyText('${escapeHtml(d.defanged)}')">${escapeHtml(d.defanged)} <i class="fa-regular fa-copy"></i></span></td>
+                                    <td><span class="verdict-pill verdict-${escapeHtml(d.verdict)}">${escapeHtml(d.verdict)} (${d.risk_score}/100)</span></td>
+                                    <td><strong>${d.vt_malicious}</strong> malicious / ${d.vt_total} engines</td>
+                                    <td><strong>${d.abuse_confidence}%</strong> confidence (${d.abuse_reports} reports)</td>
+                                    <td>${escapeHtml(d.country)} — ${escapeHtml(d.isp)}<br><span style="font-size:11px; color:var(--text-secondary);">${escapeHtml((d.tags || []).join(', '))}</span></td>
+                                    <td><span class="status-mini">${d.source_mode === 'live_api' ? 'LIVE API' : 'HYBRID SIM'}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            });
         }
 
         function askAICustom() {
@@ -1294,7 +1475,8 @@
                 chatWindow.removeChild(loadBubble);
                 const aiBubble = document.createElement('div');
                 aiBubble.className = 'ai-chat-bubble assistant';
-                aiBubble.innerText = data.answer || data.error || 'No answer';
+                const ans = data.answer || data.error || 'No answer';
+                aiBubble.innerText = defangMode ? defangClient(ans) : ans;
                 chatWindow.appendChild(aiBubble);
                 chatWindow.scrollTop = chatWindow.scrollHeight;
             })
@@ -1317,12 +1499,13 @@
                     const waitCount = (h.ai_queue.pending || 0) + (h.ai_queue.processing || 0);
                     document.getElementById('tel-ai-queue').innerText = `${waitCount} / ${h.ai_queue.done || 0}`;
                     document.getElementById('tel-model').innerText = h.ollama_model;
+                    document.getElementById('tel-ti-mode').innerText = (h.threat_intel && h.threat_intel.mode === 'live_hybrid') ? 'Live API' : 'Hybrid Sim';
 
                     const pill = document.getElementById('ollama-status-pill');
                     const txt = document.getElementById('ollama-status-text');
                     if (h.ollama_online) {
                         pill.classList.remove('offline');
-                        txt.innerText = 'SIEM & Ollama Online';
+                        txt.innerText = 'Agentic AI & SIEM Online';
                     } else {
                         pill.classList.add('offline');
                         txt.innerText = 'SIEM Active (Ollama Offline)';
@@ -1332,7 +1515,6 @@
         }
 
         let sourceChart = null, severityChart = null, tierChart = null, trendChart = null;
-
         function updateMetricsCharts() {
             fetch('/api/stats')
                 .then(res => res.json())
@@ -1343,61 +1525,28 @@
                     if (sourceChart) sourceChart.destroy();
                     sourceChart = new Chart(document.getElementById('sourceChart'), {
                         type: 'doughnut',
-                        data: {
-                            labels: Object.keys(stats.events_by_source),
-                            datasets: [{
-                                data: Object.values(stats.events_by_source),
-                                backgroundColor: ['#6366f1', '#06b6d4', '#eab308', '#f43f5e'],
-                                borderWidth: 0
-                            }]
-                        },
+                        data: { labels: Object.keys(stats.events_by_source), datasets: [{ data: Object.values(stats.events_by_source), backgroundColor: ['#6366f1', '#06b6d4', '#eab308', '#f43f5e'], borderWidth: 0 }] },
                         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
                     });
 
                     if (severityChart) severityChart.destroy();
                     severityChart = new Chart(document.getElementById('severityChart'), {
                         type: 'bar',
-                        data: {
-                            labels: Object.keys(stats.alerts_by_severity),
-                            datasets: [{
-                                label: 'Alerts',
-                                data: Object.values(stats.alerts_by_severity),
-                                backgroundColor: ['#f43f5e', '#f97316', '#eab308', '#06b6d4'],
-                                borderRadius: 6
-                            }]
-                        },
+                        data: { labels: Object.keys(stats.alerts_by_severity), datasets: [{ label: 'Alerts', data: Object.values(stats.alerts_by_severity), backgroundColor: ['#f43f5e', '#f97316', '#eab308', '#06b6d4'], borderRadius: 6 }] },
                         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
                     });
 
                     if (tierChart) tierChart.destroy();
                     tierChart = new Chart(document.getElementById('tierChart'), {
                         type: 'pie',
-                        data: {
-                            labels: Object.keys(stats.alerts_by_tier),
-                            datasets: [{
-                                data: Object.values(stats.alerts_by_tier),
-                                backgroundColor: ['#818cf8', '#34d399'],
-                                borderWidth: 0
-                            }]
-                        },
+                        data: { labels: Object.keys(stats.alerts_by_tier), datasets: [{ data: Object.values(stats.alerts_by_tier), backgroundColor: ['#818cf8', '#34d399', '#f59e0b'], borderWidth: 0 }] },
                         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
                     });
 
                     if (trendChart) trendChart.destroy();
                     trendChart = new Chart(document.getElementById('trendChart'), {
                         type: 'line',
-                        data: {
-                            labels: stats.recent_trend.map(d => d.label),
-                            datasets: [{
-                                label: 'Alerts',
-                                data: stats.recent_trend.map(d => d.value),
-                                borderColor: '#6366f1',
-                                backgroundColor: 'rgba(99, 102, 241, 0.12)',
-                                fill: true,
-                                tension: 0.35,
-                                borderWidth: 2
-                            }]
-                        },
+                        data: { labels: stats.recent_trend.map(d => d.label), datasets: [{ label: 'Alerts', data: stats.recent_trend.map(d => d.value), borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.12)', fill: true, tension: 0.35, borderWidth: 2 }] },
                         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
                     });
                 });
@@ -1406,15 +1555,17 @@
         window.onload = () => {
             loadAlerts();
             refreshTelemetry();
-            setInterval(refreshTelemetry, 8000);
+            setInterval(refreshTelemetry, 7000);
 
             document.getElementById('search-input').addEventListener('input', () => {
                 clearTimeout(searchDebounce);
                 searchDebounce = setTimeout(loadAlerts, 250);
             });
-
             document.getElementById('ask-ai-question').addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') askAICustom();
+            });
+            document.getElementById('ti-lookup-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') runIocLookup();
             });
         };
     </script>

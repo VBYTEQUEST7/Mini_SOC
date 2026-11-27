@@ -1,5 +1,6 @@
-"""Unified Process Orchestrator for the 4-Layer AI Mini SIEM.
-Starts all core services and simulators in one terminal and shuts them down cleanly on Ctrl+C.
+"""Unified Process Orchestrator for the Agentic AI Mini SIEM v3.0.
+Starts all core services (Aggregator, Detection Engine, Agentic AI SOC Analyst, Dashboard)
+and optional traffic simulators in one terminal, shutting them down cleanly on Ctrl+C.
 """
 import argparse
 import os
@@ -8,12 +9,13 @@ import sys
 import threading
 import time
 
+from config import ABUSEIPDB_API_KEY, VT_API_KEY
 from db_utils import init_db
 
 CORE_SERVICES = [
     ("AGGREGATOR", [sys.executable, "-u", "log_aggregator.py"]),
     ("DETECTION ", [sys.executable, "-u", "detection_engine.py"]),
-    ("AI-WORKER ", [sys.executable, "-u", "llm_worker.py"]),
+    ("AGENTIC-AI", [sys.executable, "-u", "llm_worker.py"]),
     ("DASHBOARD ", [sys.executable, "-u", "dashboard.py"]),
 ]
 
@@ -39,8 +41,8 @@ def stream_output(tag: str, pipe) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Start the 4-Layer AI Mini SIEM stack.")
-    parser.add_argument("--no-simulators", action="store_true", help="Run only core SIEM + Dashboard without log simulators")
+    parser = argparse.ArgumentParser(description="Start the Agentic AI Mini SIEM v3.0 stack.")
+    parser.add_argument("--no-simulators", action="store_true", help="Run core SIEM + Agentic AI + Dashboard without simulators")
     parser.add_argument("--model", default=None, help="Override Ollama model (e.g. qwen2.5:1.5b or qwen2.5:3b)")
     parser.add_argument("--port", type=int, default=5000, help="Dashboard HTTP port (default: 5000)")
     args = parser.parse_args()
@@ -57,13 +59,15 @@ def main():
     if not args.no_simulators:
         services.extend(SIMULATOR_SERVICES)
 
+    ti_mode = "Live Hybrid API" if (VT_API_KEY or ABUSEIPDB_API_KEY) else "Offline Smart Simulation (Set .env for Live VT/AbuseIPDB)"
     processes: list[tuple[str, subprocess.Popen]] = []
-    print("=" * 68)
-    print(f" Starting AI Mini SIEM v2.5 ({len(services)} processes)")
-    print(f" Dashboard URL : http://127.0.0.1:{args.port}")
-    print(f" Ollama Model  : {env.get('OLLAMA_MODEL', 'qwen2.5:1.5b')} | Language: English-Only")
+    print("=" * 74)
+    print(f" Starting Agentic AI Mini SIEM v3.0 ({len(services)} processes)")
+    print(f" SOC Workbench URL : http://127.0.0.1:{args.port}")
+    print(f" Local Ollama LLM  : {env.get('OLLAMA_MODEL', 'qwen2.5:1.5b')} (Run `python setup_ollama.py` to verify)")
+    print(f" Threat Intel Mode : {ti_mode}")
     print(" Press Ctrl+C to stop all services cleanly.")
-    print("=" * 68, flush=True)
+    print("=" * 74, flush=True)
 
     try:
         for tag, cmd in services:

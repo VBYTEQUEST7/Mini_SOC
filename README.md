@@ -1,14 +1,31 @@
-# AI-Powered 4-Layer Mini SIEM (SOC Workbench v2.5)
+# Agentic AI Mini SIEM & SOC Workbench (v3.0)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask%20%2B%20Socket.IO-Real--Time-000000?logo=flask)
-![Scikit-Learn](https://img.shields.io/badge/ML-Isolation%20Forest-F7931E?logo=scikitlearn&logoColor=white)
-![Ollama](https://img.shields.io/badge/Local%20LLM-Qwen2.5%20%7C%20Ollama-4F46E5)
-![SQLite](https://img.shields.io/badge/Storage-SQLite%20WAL-003B57?logo=sqlite)
+![Agentic AI](https://img.shields.io/badge/Agentic%20SOC-5--Step%20Autonomous%20Triage-6366F1)
+![Ollama](https://img.shields.io/badge/Local%20LLM-Qwen2.5%20%7C%20Ollama-06B6D4)
+![Threat Intel](https://img.shields.io/badge/Threat%20Intel-VirusTotal%20%2B%20AbuseIPDB-F43F5E)
+![MITRE](https://img.shields.io/badge/MITRE%20ATT%26CK-v15%20Techniques-EAB308)
 
-A lightweight, fully local **4-Layer Security Information and Event Management (SIEM)** platform that simulates end-to-end **Security Operations Center (SOC)** workflows—combining **Sigma-style correlation rules**, **online unsupervised Machine Learning (`IsolationForest`)**, and an **asynchronous local LLM Incident Analyst (Ollama)** with a real-time **Flask + WebSocket SOC Workbench**.
+An end-to-end, local-first **Agentic AI Security Operations Center (SOC) & 4-Layer Mini SIEM** platform. It combines **Sigma-style correlation rules**, **unsupervised Machine Learning (`IsolationForest`)**, **VirusTotal & AbuseIPDB Threat Intelligence**, and an **autonomous 5-step Local LLM SOC Analyst (Ollama)** with **Explainable AI (XAI)** reasoning and **defanged multi-format incident reporting**.
 
-Designed to run 100% offline on standard laptops (CPU-friendly, zero cloud dependencies, zero data leakage).
+---
+
+## Core Capabilities Walkthrough
+
+1. **Setting up Ollama & the Local LLM (`setup_ollama.py`)**: Automated daemon health check, optional model auto-pull (`qwen2.5:1.5b`), and English JSON inference benchmark—100% local with zero data leakage.
+2. **Starting the Agentic AI SOC Analyst (`run_soc.py` / `llm_worker.py`)**: Launches an autonomous 5-step investigation agent backed by a SQLite WAL VIP Priority Queue (`priority=100` on analyst click, `priority=200` on Re-run).
+3. **Feeding Security Logs into the System**:
+   - **Continuous Simulators**: 5 live generators (`web`, `auth`, `network`, `endpoint`, `threat_intel`).
+   - **Web UI Log Feeder**: Paste raw multi-line logs, upload `.log`/`.txt`/`.json` files, or trigger **1-Click Attack Scenarios** (Multi-Stage APT Kill-Chain, SSH Brute-Force, Mimikatz LSASS Dump, Port Scan).
+   - **CLI Log Feeder (`log_feeder.py`)**: Ingest external log files or scenarios directly from the terminal.
+4. **AI-Assisted Incident Investigation**: Context-aware incident synthesis plus an interactive **Ask AI SOC Lead** chat assistant.
+5. **IOC & Threat Analysis**: Automatic extraction of IPv4 addresses, URLs, domains, and SHA-256/MD5 hashes from raw telemetry, plus an on-demand **IOC Threat Scanner** tab.
+6. **VirusTotal & AbuseIPDB Integration (`threat_intel_service.py`)**: Hybrid architecture supporting real **VirusTotal v3** & **AbuseIPDB v2** API keys (via `.env`) with SQLite TTL caching (`ioc_intel_cache`) and automatic realistic offline simulation fallback when running without keys.
+7. **MITRE ATT&CK Mapping (`mitre_kb.py`)**: Deterministic + contextual mapping to validated MITRE ATT&CK Tactics & **Technique IDs** (`T1190`, `T1110.001`, `T1046`, `T1003.001`, `T1059.001`, `T1547.001`, `T1048`) with clickable links to `attack.mitre.org`.
+8. **Severity & Confidence Analysis**: Transparent `0–100%` AI Confidence meter computed from signature strength, VT/AbuseIPDB verdicts, event burst volume, and cross-layer correlation, automatically escalating severity when warranted.
+9. **Defanging Malicious Indicators (`defang.py`)**: Converts live indicators (`185.190.140[.]22`, `hxxp://malware-download-site[.]com`) across the UI and exported reports to prevent accidental clicks during sharing.
+10. **Generating Structured Investigation Reports**: One-click export to **Printable Executive HTML / Save-as-PDF**, **Markdown (`.md`)**, and **SOAR-ready JSON (`.json`)**.
+11. **Understanding Why the AI Reached Its Conclusions (Explainable AI / XAI)**: Dedicated panel displaying evidence-backed decision factors, confidence score weights, and the **5-Step Autonomous Agent Execution Trace** with per-step latency (`ms`).
 
 ---
 
@@ -16,157 +33,88 @@ Designed to run 100% offline on standard laptops (CPU-friendly, zero cloud depen
 
 ```mermaid
 flowchart TD
-    subgraph L1["Layer 1 — Telemetry & Threat Intel Simulators"]
-        W["web_simulator.py<br/>(HTTP / SQLi / LFI)"]
-        A["auth_simulator.py<br/>(SSH Syslog / Brute Force)"]
-        N["network_simulator.py<br/>(NetFlow / Port Scan / C2 / Exfil)"]
-        E["endpoint_simulator.py<br/>(Process & Registry JSON)"]
-        TI["threat_intel.py<br/>(Dynamic IOC Feed)"]
+    subgraph Ingest["1. Telemetry Sources & Log Feeding"]
+        SIM["5 Live Simulators<br/>(Web, SSH, NetFlow, Endpoint, IOCs)"]
+        FEED["Manual Log Ingestion<br/>Web Paste / File Upload / log_feeder.py"]
     end
 
-    subgraph L2["Layer 2 — High-Throughput Normalization & Enrichment"]
-        AGG["log_aggregator.py<br/>• Real-time file tailing & batch inserts<br/>• URL-decoded payload normalization<br/>• O(1) Threat Intel IOC & GeoIP enrichment"]
-        DB[("siem.db (SQLite WAL)<br/>normalized_events | alerts | ai_jobs")]
+    subgraph Norm["2. Normalization & Storage (SQLite WAL)"]
+        AGG["log_aggregator.py<br/>URL-Decoded Parsing & O(1) IOC Enrichment"]
+        DB[("siem.db<br/>normalized_events | alerts | ai_jobs | ioc_intel_cache")]
     end
 
-    subgraph L3["Layer 3 — 3-Tier Detection & Async AI Triage"]
-        TA["Tier A: RuleCorrelationEngine<br/>Sigma-style YAML + Threshold/Window + Cooldown Dedup"]
-        TB["Tier B: MLAnomalyDetector<br/>Online IsolationForest + O(1) RAM Sliding Window"]
-        TC["Tier C: llm_worker.py (Async VIP Queue)<br/>Ollama qwen2.5:1.5b • MITRE Mapping • Remediation"]
+    subgraph Detect["3. Detection & 5-Step Agentic AI SOC Analyst"]
+        TA["Tier A: YAML Correlation Rules<br/>(Threshold + Time-Window + Cooldown Dedup)"]
+        TB["Tier B: Online IsolationForest<br/>(Zero-SQL 10s RAM Sliding Window)"]
+        AGENT["Tier C: Agentic AI Analyst (llm_worker.py)<br/>Step 1: IOC Extractor & Defanger<br/>Step 2: VirusTotal & AbuseIPDB Lookup<br/>Step 3: Cross-Source Kill-Chain Correlation<br/>Step 4: MITRE ATT&CK & Confidence Scoring<br/>Step 5: Ollama LLM Synthesis & XAI Trace"]
     end
 
-    subgraph L4["Layer 4 — Real-Time SOC Workbench (Flask + Socket.IO)"]
-        UI["dashboard.py + templates/index.html<br/>• Live WebSocket Alert Stream & Multi-Filter Search<br/>• XSS-Sanitized Evidence Viewer & Analyst Notes<br/>• Interactive Ask AI Lead & Markdown Incident Export"]
+    subgraph Workbench["4. Real-Time SOC Workbench (Flask + Socket.IO)"]
+        UI["SOC Dashboard (http://127.0.0.1:5000)<br/>• Live Triage, XAI Reasoning & Safe Defang Toggle<br/>• IOC Threat Scanner & Log Ingest Studio<br/>• Export: Printable PDF/HTML, Markdown, JSON"]
     end
 
-    W & A & N & E --> AGG
-    TI -. "mtime-cached IOCs" .-> AGG
-    AGG --> DB
-    DB --> TA & TB
-    TA & TB -->|"Upsert & Dedup Alert"| DB
-    DB <-->|"VIP Priority Queue"| TC
-    TA & TB & TC -. "WebSocket Push" .-> UI
+    SIM & FEED --> AGG --> DB
+    DB --> TA & TB --> DB
+    DB <-->|"VIP Priority Queue"| AGENT
+    TA & TB & AGENT -. "WebSocket Push" .-> UI
     UI <--> DB
 ```
 
 ---
 
-## Key Engineering Highlights (v2.5 Upgrades)
+## Quick Start Guide
 
-| Area | Engineering Design | Why It Matters |
-| :--- | :--- | :--- |
-| **Concurrency & Storage** | **SQLite WAL Mode** (`PRAGMA journal_mode=WAL`), batched `executemany()` writes, and composite B-Tree indexes. | Eliminates `database is locked` errors across 9 concurrent processes and removes full-table scans as telemetry grows. |
-| **Evasion-Resilient Parsing** | `urllib.parse.unquote_plus` normalization + JSON path normalization + `mtime`-cached `set` IOC lookups (`O(1)`). | Catches URL-encoded attacks (`%20union%20select`, `..%5c..%5c`) that bypass naive raw-string matching. |
-| **Anti-Alert-Fatigue Engine** | **Threshold + Time-Window Correlation** (`threshold`, `window_seconds`, `group_by`), **180s Cooldown Deduplication** (`×N` badge), and **False-Positive Suppression**. | Prevents single mistyped SSH passwords from raising false Brute Force alerts and coalesces attack bursts instead of flooding analysts. |
-| **Zero-SQL ML Scoring** | Online `IsolationForest` retrained every 30s paired with an **in-memory 10-second sliding `deque`** per IP (`event_count`, `total_bytes`, `deny_ratio`, `avg_hour`). | Removes `N+1` SQL/Pandas queries from the real-time event loop (`O(1)` per event). |
-| **VIP Priority AI Queue** | Persistent SQLite `ai_jobs` queue with **On-Demand VIP Boosting** (`priority=100` on UI click, `priority=200` on Re-analyze), CPU-tuned context (`num_ctx=768`), burst rule caching, and **Strict English-Only CJK/Diacritic Guards**. | Prevents queue starvation on CPU hardware, cuts LLM latency by ~3–4×, defends against log prompt injection, and guarantees consistent English triage output. |
-| **Hardened SOC Workbench** | Strict client-side HTML escaping (`escapeHtml`), live multi-criteria search/filtering, analyst investigation notes, and **1-click `.md` Incident Report export**. | Protects SOC analysts against Stored/DOM XSS embedded in malicious HTTP User-Agents or URIs. |
-
----
-
-## Detection Coverage Matrix
-
-| Rule / Detector | Source | Logic / Threshold | Severity | MITRE ATT&CK |
-| :--- | :--- | :--- | :--- | :--- |
-| `rule_web_sqli` | `web` | Decoded SQLi keywords (`union select`, `'or 1=1`, `information_schema`) | `High` | Initial Access (`T1190`) |
-| `rule_web_traversal` | `web` | Directory traversal / LFI (`../`, `..\`, `/etc/passwd`, `cmd.exe`) | `High` | Initial Access / Collection |
-| `rule_auth_bruteforce` | `auth` | `>= 5` failed SSH logins within `60s` grouped by `source_ip` | `High` | Credential Access (`T1110`) |
-| `rule_network_portscan` | `network` | `>= 8` blocked (`DENY`) connections within `30s` grouped by `source_ip` | `Medium` | Discovery (`T1046`) |
-| `rule_network_exfiltration` | `network` | Outbound transfer `> 10 MB` (`net_data_exfil` signature) | `Critical` | Exfiltration (`T1048`) |
-| `rule_endpoint_malware` | `endpoint` | Suspicious processes (`mimikatz`, `powershell -enc`, `nc -e`, `whoami /priv`) or Registry `CurrentVersion\Run` persistence | `Critical` | Execution / Persistence / PrivEsc |
-| `ml_isolation_forest` | `web`, `network`, `auth` | Unsupervised 4D anomaly detection over 10s sliding windows | `High` | Reconnaissance / C2 / Exfiltration |
-| **Threat Intel Match** | All | Dynamic IP & domain IOC enrichment from `logs/intel.json` | Escalates to `Critical` | Command & Control |
-
----
-
-## Project Structure
-
-```text
-├── config.py                 # Centralized settings, LLM tuning & English-only output guards
-├── db_utils.py               # SQLite WAL connection factory, schema & auto-migrations
-├── run_soc.py                # Unified 1-command supervisor for all services & simulators
-├── log_aggregator.py         # Layer 2: Real-time log tailer, normalizer & IOC enricher
-├── detection_engine.py       # Layer 3: Tier A (YAML Correlation) + Tier B (IsolationForest)
-├── llm_worker.py             # Layer 3: Tier C Async VIP Ollama Analyst Worker
-├── dashboard.py              # Layer 4: Flask + Socket.IO REST & Real-time API backend
-├── templates/
-│   └── index.html            # Layer 4: Dark-mode SOC Workbench UI
-├── rules/                    # Sigma-style YAML detection rules (hot-reloaded every 15s)
-│   ├── auth_bruteforce.yaml
-│   ├── endpoint_malware.yaml
-│   ├── network_exfiltration.yaml
-│   ├── network_portscan.yaml
-│   ├── web_sqli.yaml
-│   └── web_traversal.yaml
-├── web_simulator.py          # Layer 1: Apache/Nginx HTTP traffic & attack simulator
-├── auth_simulator.py         # Layer 1: Linux OpenSSH syslog & brute-force simulator
-├── network_simulator.py      # Layer 1: NetFlow firewall, port scan, C2 & exfil simulator
-├── endpoint_simulator.py     # Layer 1: Windows process & registry telemetry simulator
-├── threat_intel.py           # Layer 1: Live Threat Intelligence IOC feed generator
-├── benchmark_llm.py          # Local Ollama model latency & JSON compliance benchmark
-└── requirements.txt          # Python package dependencies
-```
-
----
-
-## Quick Start
-
-### 1. Prerequisites
-1. **Python 3.10+** (or Conda virtual environment).
-2. **[Ollama](https://ollama.com/)** installed locally with a lightweight model pulled:
-   ```bash
-   ollama serve
-   ollama pull qwen2.5:1.5b
-   ```
-
-### 2. Install Dependencies
+### Step 1: Install Python Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Launch the Entire Stack (1 Command)
-Use the unified orchestrator `run_soc.py` to start the Log Aggregator, 3-Tier Detection Engine, Async AI Worker, Web Dashboard, and all 5 Simulators in a single terminal:
-
+### Step 2: Set Up & Verify Ollama Local LLM
+Install [Ollama](https://ollama.com/), start `ollama serve`, and run the built-in setup verifier:
 ```bash
+python setup_ollama.py --auto-pull
+```
+
+### Step 3: (Optional) Configure VirusTotal & AbuseIPDB Keys
+Copy `.env.example` to `.env` and add your free API keys. *(If omitted, the platform automatically runs in Hybrid Simulated Threat Intel mode so every feature works offline out of the box).*
+```bash
+cp .env.example .env
+```
+
+### Step 4: Start the Full Agentic SOC Stack
+```bash
+# Start Core SIEM + Agentic AI Worker + Web Dashboard + 5 Traffic Simulators
 python run_soc.py
-```
 
-Useful flags:
-```bash
-# Run core SIEM + Dashboard only (without log simulators)
+# Or start Core SIEM + Agentic AI + Dashboard only (feed logs manually via Web UI or CLI)
 python run_soc.py --no-simulators
+```
+Open **`http://127.0.0.1:5000`** in your browser.
 
-# Override Ollama model or Dashboard port
-python run_soc.py --model qwen2.5:3b --port 5000
+### Step 5: Feed Custom Logs via CLI (Optional)
+```bash
+# Inject a multi-stage APT kill-chain scenario
+python log_feeder.py --scenario apt_killchain
+
+# Or ingest an external log file
+python log_feeder.py --file path/to/security_events.log
 ```
 
-Open your browser at **`http://127.0.0.1:5000`** to access the SOC Workbench. Press **`Ctrl + C`** in the terminal to stop all child processes cleanly.
-
 ---
 
-## Configuration (Environment Variables)
+## Project Files Overview
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `SOC_DB` | `siem.db` | Path to the SQLite database file |
-| `OLLAMA_URL` | `http://127.0.0.1:11434/api/generate` | Ollama generation endpoint |
-| `OLLAMA_MODEL` | `qwen2.5:1.5b` | Local LLM model used by Tier C Worker & Ask AI |
-| `DASHBOARD_PORT` | `5000` | Web Dashboard HTTP/WebSocket port |
-| `ALERT_COOLDOWN_SECONDS` | `180` | Deduplication window (seconds) for repeated identical alerts |
-| `ML_CONTAMINATION` | `0.04` | Expected anomaly proportion for `IsolationForest` |
-
----
-
-## REST API Overview
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/alerts` | List alerts with `severity`, `status`, `tier`, and `q` (search) filters |
-| `GET` | `/api/alert/<id>` | Fetch incident details, correlated logs, and boost alert to **VIP AI Priority** |
-| `POST` | `/api/alert/<id>/status` | Update status (`New`, `Acknowledged`, `False Positive`) |
-| `POST` | `/api/alert/<id>/note` | Save analyst investigation notes |
-| `POST` | `/api/alert/<id>/reanalyze` | Force fresh `#1` priority Ollama re-analysis |
-| `GET` | `/api/alert/<id>/export` | Download formatted Markdown Incident Report (`.md`) |
-| `POST` | `/api/ask_ai` | Interactive contextual Q&A with the AI SOC Lead |
-| `GET` | `/api/stats` | Aggregated metrics for Chart.js visualizations |
-| `GET` | `/api/system_health` | Live event counts, AI queue telemetry, and Ollama health status |
+| File | Role |
+| :--- | :--- |
+| `setup_ollama.py` | Verifies Ollama connectivity, pulls `qwen2.5:1.5b`, and benchmarks English JSON output |
+| `run_soc.py` | Unified supervisor managing all core SIEM processes and simulators |
+| `config.py` / `.env.example` | Centralized configuration, `.env` loader, and English-only CJK/diacritic guards |
+| `db_utils.py` | Concurrency-safe SQLite WAL schema, indexes, and automatic v3.0 migrations |
+| `defang.py` | Extracts IPv4s, URLs, domains, SHA256/MD5 hashes, and defangs malicious indicators |
+| `threat_intel_service.py` | Hybrid **VirusTotal v3** + **AbuseIPDB v2** client with SQLite TTL caching & fallback |
+| `mitre_kb.py` | Deterministic & keyword-driven **MITRE ATT&CK v15** technique mapper |
+| `llm_worker.py` | **5-Step Agentic AI SOC Analyst** producing narratives, confidence scores, & XAI traces |
+| `log_aggregator.py` | Real-time log tailer and universal multi-format log normalizer |
+| `log_feeder.py` | CLI & library log feeder + 4 preset attack scenario injectors |
+| `detection_engine.py` | Tier A YAML threshold/window correlation engine + Tier B online `IsolationForest` |
+| `dashboard.py` & `templates/index.html` | Real-time WebSocket SOC Workbench & multi-format report exporter (`HTML/PDF`, `.md`, `.json`) |

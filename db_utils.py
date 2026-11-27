@@ -1,4 +1,4 @@
-"""SQLite connection factory, WAL tuning, schema setup, and safe migrations."""
+"""SQLite connection factory, WAL tuning, schema setup, and safe v3.0 migrations."""
 import sqlite3
 from config import DB_FILE
 
@@ -17,7 +17,7 @@ def get_db(db_path: str = DB_FILE, row_factory: bool = True) -> sqlite3.Connecti
 
 
 def init_db(db_path: str = DB_FILE) -> None:
-    """Initialize all Mini SIEM tables, safe column migrations, and indexes."""
+    """Initialize all Mini SIEM v3.0 tables, safe column migrations, and indexes."""
     with get_db(db_path) as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS normalized_events (
@@ -57,6 +57,12 @@ def init_db(db_path: str = DB_FILE) -> None:
                 llm_narrative TEXT,
                 llm_mitigation TEXT,
                 mitre_tactics TEXT,
+                mitre_techniques TEXT,
+                confidence_score INTEGER,
+                confidence_breakdown TEXT,
+                ioc_summary TEXT,
+                ai_reasoning TEXT,
+                agent_trace TEXT,
                 FOREIGN KEY(event_id) REFERENCES normalized_events(id)
             )
         """)
@@ -72,32 +78,48 @@ def init_db(db_path: str = DB_FILE) -> None:
             )
         """)
 
-        # Safe forward migrations for ai_jobs
+        # Threat Intelligence Cache table (VirusTotal & AbuseIPDB results)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS ioc_intel_cache (
+                ioc_value TEXT PRIMARY KEY,
+                ioc_type TEXT NOT NULL,
+                intel_json TEXT NOT NULL,
+                source_mode TEXT NOT NULL,
+                updated_epoch REAL NOT NULL
+            )
+        """)
+
+        # Safe forward migrations for alerts table
+        existing_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(alerts)").fetchall()
+        }
+        alert_migrations = {
+            "rule_id": "ALTER TABLE alerts ADD COLUMN rule_id TEXT",
+            "dedup_count": "ALTER TABLE alerts ADD COLUMN dedup_count INTEGER DEFAULT 1",
+            "last_seen": "ALTER TABLE alerts ADD COLUMN last_seen TEXT",
+            "analyst_note": "ALTER TABLE alerts ADD COLUMN analyst_note TEXT",
+            "mitre_techniques": "ALTER TABLE alerts ADD COLUMN mitre_techniques TEXT",
+            "confidence_score": "ALTER TABLE alerts ADD COLUMN confidence_score INTEGER",
+            "confidence_breakdown": "ALTER TABLE alerts ADD COLUMN confidence_breakdown TEXT",
+            "ioc_summary": "ALTER TABLE alerts ADD COLUMN ioc_summary TEXT",
+            "ai_reasoning": "ALTER TABLE alerts ADD COLUMN ai_reasoning TEXT",
+            "agent_trace": "ALTER TABLE alerts ADD COLUMN agent_trace TEXT",
+        }
+        for col, ddl in alert_migrations.items():
+            if col not in existing_cols:
+                conn.execute(ddl)
+
+        # Safe forward migrations for ai_jobs table
         ai_cols = {
             row["name"] for row in conn.execute("PRAGMA table_info(ai_jobs)").fetchall()
         }
         if "priority" not in ai_cols:
             conn.execute("ALTER TABLE ai_jobs ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
 
-        # Safe forward migrations for existing siem.db databases
-        existing_cols = {
-            row["name"] for row in conn.execute("PRAGMA table_info(alerts)").fetchall()
-        }
-        migrations = {
-            "rule_id": "ALTER TABLE alerts ADD COLUMN rule_id TEXT",
-            "dedup_count": "ALTER TABLE alerts ADD COLUMN dedup_count INTEGER DEFAULT 1",
-            "last_seen": "ALTER TABLE alerts ADD COLUMN last_seen TEXT",
-            "analyst_note": "ALTER TABLE alerts ADD COLUMN analyst_note TEXT",
-        }
-        for col, ddl in migrations.items():
-            if col not in existing_cols:
-                conn.execute(ddl)
-
-        # Backfill defaults on legacy rows
         conn.execute("UPDATE alerts SET dedup_count = 1 WHERE dedup_count IS NULL")
         conn.execute("UPDATE alerts SET last_seen = timestamp WHERE last_seen IS NULL")
 
-        # High-impact indexes to eliminate full-table scans
+        # Indexes
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_events_timestamp ON normalized_events(timestamp)"
         )

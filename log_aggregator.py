@@ -1,4 +1,4 @@
-"""Layer 2: High-throughput Log Aggregator, URL-decoded Normalizer & O(1) Threat Intel Enricher."""
+"""Layer 2: High-throughput Log Aggregator, Universal Log Parser & O(1) Threat Intel Enricher."""
 import json
 import os
 import re
@@ -7,11 +7,11 @@ from datetime import datetime
 from urllib.parse import unquote_plus
 
 from db_utils import get_db, init_db
+from defang import IPV4_RE
 
 INTEL_FILE = "logs/intel.json"
 BATCH_LIMIT = 200
 
-# Cached Threat Intel state (reloaded only when file mtime changes)
 _intel_cache = {
     "mtime": 0.0,
     "malicious_ips": set(),
@@ -62,7 +62,6 @@ def load_threat_intel() -> dict:
     return _intel_cache
 
 
-# Pre-compiled Regex Parsers
 WEB_LOG_RE = re.compile(
     r'(?P<ip>\S+)\s+\S+\s+\S+\s+\[(?P<date>[^\]]+)\]\s+"(?P<method>\S+)\s+(?P<path>\S+)\s+\S+"\s+(?P<status>\d+)\s+(?P<bytes>\S+)\s+"(?P<ua>[^"]*)"'
 )
@@ -78,7 +77,7 @@ TRAVERSAL_PATTERNS = ("../", "..\\", "/etc/passwd", "system32\\cmd.exe")
 
 
 def parse_web_log(line: str) -> dict | None:
-    match = WEB_LOG_RE.match(line)
+    match = WEB_LOG_RE.match(line.strip())
     if not match:
         return None
     gd = match.groupdict()
@@ -143,7 +142,7 @@ def parse_web_log(line: str) -> dict | None:
 
 
 def parse_auth_log(line: str) -> dict | None:
-    parts = line.split()
+    parts = line.strip().split()
     if len(parts) < 5:
         return None
 
@@ -198,7 +197,14 @@ def parse_network_log(line: str) -> dict | None:
     if len(parts) < 9:
         return None
 
-    timestamp, src_ip, sport, dst_ip, dport, proto, tx_bytes, rx_bytes, action = parts
+    try:
+        timestamp, src_ip, sport, dst_ip, dport, proto, tx_bytes, rx_bytes, action = parts[:9]
+        tx_int = int(tx_bytes)
+        rx_int = int(rx_bytes)
+        sport_int = int(sport)
+        dport_int = int(dport)
+    except ValueError:
+        return None
 
     severity = "low"
     sig_id = "net_flow_allow"
@@ -209,16 +215,14 @@ def parse_network_log(line: str) -> dict | None:
         sig_id = "net_flow_deny"
         name = "Network Connection Blocked"
 
-    tx_int = int(tx_bytes)
-    rx_int = int(rx_bytes)
-    if tx_int > 10_000_000:  # >10 MB outbound transfer
+    if tx_int > 10_000_000:
         severity = "high"
         sig_id = "net_data_exfil"
         name = "High Volume Network Transmit"
 
     exts = {
-        "sport": int(sport),
-        "dport": int(dport),
+        "sport": sport_int,
+        "dport": dport_int,
         "protocol": proto,
         "bytes_tx": tx_int,
         "bytes_rx": rx_int,
@@ -239,8 +243,13 @@ def parse_network_log(line: str) -> dict | None:
 
 
 def parse_endpoint_log(line: str) -> dict | None:
+    stripped = line.strip()
+    if not stripped.startswith("{"):
+        return None
     try:
-        data = json.loads(line.strip())
+        data = json.loads(stripped)
+        if "event_type" not in data:
+            return None
         sig_id = f"endpoint_{data['event_type']}"
         name = f"Endpoint Event: {data['event_type'].replace('_', ' ').title()}"
         severity = "low"
@@ -263,7 +272,7 @@ def parse_endpoint_log(line: str) -> dict | None:
             name = "Endpoint Startup Registry Persistence Added"
 
         exts = {
-            "host": data["host"],
+            "host": data.get("host", "workstation"),
             "event_type": data["event_type"],
             "details": data.get("details", ""),
         }
@@ -275,18 +284,83 @@ def parse_endpoint_log(line: str) -> dict | None:
             exts["action"] = data.get("action")
 
         return {
-            "timestamp": data["timestamp"],
+            "timestamp": data.get("timestamp") or datetime.now().isoformat(),
             "source": "endpoint",
             "signature_id": sig_id,
             "name": name,
             "severity": severity,
-            "source_ip": None,
+            "source_ip": data.get("source_ip"),
             "dest_ip": None,
-            "user": data["user"],
+            "user": data.get("user", "SYSTEM"),
             "extensions": exts,
         }
     except Exception:
         return None
+
+
+def parse_custom_fallback(line: str, source_hint: str = "custom") -> dict | None:
+    """Fallback normalizer for arbitrary security logs pasted/uploaded via Web UI or CLI."""
+    text = line.strip()
+    if not text:
+        return None
+
+    decoded = unquote_plus(text).lower()
+    ips = IPV4_RE.findall(text)
+    src_ip = ips[0] if ips else None
+    dst_ip = ips[1] if len(ips) > 1 else None
+
+    severity = "medium"
+    sig_id = "custom_security_event"
+    name = "Ingested Security Telemetry"
+    src = source_hint if source_hint != "auto" else "custom"
+
+    if any(k in decoded for k in ("mimikatz", "powershell -enc", "nc -e", "ransomware", "reverse shell")):
+        src, severity, sig_id, name = "endpoint", "critical", "endpoint_malicious_process", "Malicious Endpoint Execution"
+    elif any(k in decoded for k in SQLI_PATTERNS):
+        src, severity, sig_id, name = "web", "high", "web_attack_sqli", "Web SQL Injection Attempt"
+    elif any(k in decoded for k in TRAVERSAL_PATTERNS):
+        src, severity, sig_id, name = "web", "high", "web_attack_traversal", "Web Path Traversal Attempt"
+    elif "failed password" in decoded or "authentication failure" in decoded:
+        src, severity, sig_id, name = "auth", "medium", "ssh_login_failed", "Authentication Failure"
+    elif "exfil" in decoded:
+        src, severity, sig_id, name = "network", "critical", "net_data_exfil", "Data Exfiltration Event"
+    elif "deny" in decoded or "blocked" in decoded or "drop" in decoded:
+        src, severity, sig_id, name = "network", "medium", "net_flow_deny", "Firewall Blocked Connection"
+
+    return {
+        "timestamp": datetime.now().isoformat(),
+        "source": src,
+        "signature_id": sig_id,
+        "name": name,
+        "severity": severity,
+        "source_ip": src_ip,
+        "dest_ip": dst_ip,
+        "user": None,
+        "extensions": {"ingested_via": "manual_feed"},
+    }
+
+
+def parse_any_log(line: str, source_hint: str = "auto") -> dict | None:
+    """Auto-detect log format or use source_hint, falling back to generic security parser."""
+    if not line or not line.strip():
+        return None
+    hint_map = {
+        "web": parse_web_log,
+        "auth": parse_auth_log,
+        "network": parse_network_log,
+        "endpoint": parse_endpoint_log,
+    }
+    if source_hint in hint_map:
+        parsed = hint_map[source_hint](line)
+        if parsed:
+            return parsed
+
+    for fn in (parse_endpoint_log, parse_web_log, parse_auth_log, parse_network_log):
+        parsed = fn(line)
+        if parsed:
+            return parsed
+
+    return parse_custom_fallback(line, source_hint=source_hint)
 
 
 PARSERS = {
@@ -304,6 +378,7 @@ def enrich_event(normalized: dict, raw_line: str, iocs: dict) -> tuple:
     exts = normalized.get("extensions", {})
     cmdline = exts.get("cmdline", "").lower()
     path_str = exts.get("decoded_path", exts.get("path", "")).lower()
+    raw_lower = raw_line.lower()
 
     malicious_ips = iocs["malicious_ips"]
     intel_details = []
@@ -314,7 +389,7 @@ def enrich_event(normalized: dict, raw_line: str, iocs: dict) -> tuple:
         intel_details.append(f"Destination IP {dest_ip} in Malicious IPs feed")
 
     for domain in iocs["malicious_domains"]:
-        if domain in cmdline or domain in path_str:
+        if domain in cmdline or domain in path_str or domain in raw_lower:
             intel_details.append(f"Malicious domain '{domain}' found in payload")
 
     threat_intel_match = 1 if intel_details else 0
@@ -363,7 +438,6 @@ def main():
             batch_rows = []
 
             for path, f_obj in file_objects.items():
-                # Handle log rotation or truncation safely
                 try:
                     if os.path.getsize(path) < f_obj.tell():
                         f_obj.seek(0, os.SEEK_SET)
