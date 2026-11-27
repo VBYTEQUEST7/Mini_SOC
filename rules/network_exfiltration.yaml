@@ -1,0 +1,12 @@
+id: rule_network_exfiltration
+title: Potential Data Exfiltration (High Outbound Transfer)
+description: Detects abnormally large outbound data transfers (>10 MB) indicative of data exfiltration over SSH/SFTP/HTTP
+level: critical
+source: network
+detection:
+  signature_ids:
+    - "net_data_exfil"
+  keywords: []
+  threshold: 1
+  group_by: source_ip
+  condition: signature_ids

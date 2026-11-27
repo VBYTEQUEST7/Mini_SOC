@@ -1,0 +1,14 @@
+id: rule_auth_bruteforce
+title: SSH Brute Force Attack Detected
+description: Detects bursts of multiple failed SSH login attempts from the same source IP
+level: high
+source: auth
+detection:
+  keywords:
+    - "Failed password"
+    - "authentication failure"
+    - "Invalid user"
+  threshold: 5
+  window_seconds: 60
+  group_by: source_ip
+  condition: keywords with threshold

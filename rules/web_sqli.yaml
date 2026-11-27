@@ -1,0 +1,16 @@
+id: rule_web_sqli
+title: SQL Injection Attempt Detected
+description: Detects SQL Injection payloads in HTTP request URIs (including URL-encoded variants)
+level: high
+source: web
+detection:
+  keywords:
+    - "union select"
+    - "' or 1=1"
+    - "'or 1=1"
+    - "or 1=1--"
+    - "sys.user_tables"
+    - "information_schema"
+  threshold: 1
+  group_by: source_ip
+  condition: keywords

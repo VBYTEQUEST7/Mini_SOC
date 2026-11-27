@@ -1,0 +1,13 @@
+id: rule_network_portscan
+title: Network Port Scan Detected
+description: Detects rapid port scanning bursts based on multiple blocked (DENY) network connections from a single IP
+level: medium
+source: network
+detection:
+  keywords:
+    - "\tDENY"
+    - "\"action\": \"deny\""
+  threshold: 8
+  window_seconds: 30
+  group_by: source_ip
+  condition: keywords with threshold

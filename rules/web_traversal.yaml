@@ -1,0 +1,14 @@
+id: rule_web_traversal
+title: Web Path Traversal / LFI Attempt
+description: Detects directory traversal attempts targeting sensitive OS files
+level: high
+source: web
+detection:
+  keywords:
+    - "../"
+    - "..\\"
+    - "/etc/passwd"
+    - "windows\\system32\\cmd.exe"
+  threshold: 1
+  group_by: source_ip
+  condition: keywords
