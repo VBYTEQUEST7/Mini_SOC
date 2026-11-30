@@ -8,6 +8,8 @@
 
 An end-to-end, local-first **Agentic AI Security Operations Center (SOC) & 4-Layer Mini SIEM** platform. It combines **Sigma-style correlation rules**, **unsupervised Machine Learning (`IsolationForest`)**, **VirusTotal & AbuseIPDB Threat Intelligence**, and an **autonomous 5-step Local LLM SOC Analyst (Ollama)** with **Explainable AI (XAI)** reasoning and **defanged multi-format incident reporting**.
 
+> **Educational & Academic Notice**: This project was developed as an extended university coursework lab, drawing architectural inspiration from modern open-source SIEM/SOC workflows and community AI security research. All simulated attack payloads, IOCs, and detection logic are provided **strictly for educational, defensive training, and academic research purposes**.
+
 ---
 
 ## Core Capabilities Walkthrough

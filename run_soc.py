@@ -64,7 +64,7 @@ def main():
     print("=" * 74)
     print(f" Starting Agentic AI Mini SIEM v3.0 ({len(services)} processes)")
     print(f" SOC Workbench URL : http://127.0.0.1:{args.port}")
-    print(f" Local Ollama LLM  : {env.get('OLLAMA_MODEL', 'qwen2.5:1.5b')} (Run `python setup_ollama.py` to verify)")
+    print(f" Local Ollama LLM  : {env.get('OLLAMA_MODEL', 'qwen2.5:3b')} (Run `python setup_ollama.py` to verify)")
     print(f" Threat Intel Mode : {ti_mode}")
     print(" Press Ctrl+C to stop all services cleanly.")
     print("=" * 74, flush=True)

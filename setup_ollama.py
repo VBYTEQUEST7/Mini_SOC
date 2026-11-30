@@ -5,7 +5,7 @@ import sys
 import time
 import requests
 
-from config import OLLAMA_MODEL, OLLAMA_PULL_URL, OLLAMA_TAGS_URL, OLLAMA_URL
+from config import OLLAMA_MODEL, OLLAMA_NUM_CTX, OLLAMA_PULL_URL, OLLAMA_TAGS_URL, OLLAMA_URL
 
 
 def check_ollama_daemon() -> tuple[bool, list[str]]:
@@ -50,7 +50,7 @@ def verify_inference(model_name: str) -> bool:
                 "prompt": 'Analyze: 10 failed SSH root logins from 185.190.140.22. Return JSON: {"verdict": "string", "tactic": "string"}',
                 "stream": False,
                 "format": "json",
-                "options": {"num_ctx": 512, "num_predict": 80, "temperature": 0.0},
+                "options": {"num_ctx": OLLAMA_NUM_CTX, "num_predict": 80, "temperature": 0.0},
             },
             timeout=(5, 60),
         )

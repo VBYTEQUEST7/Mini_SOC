@@ -31,7 +31,8 @@ DB_FILE = os.getenv("SOC_DB", "siem.db")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434/api/generate")
 OLLAMA_TAGS_URL = os.getenv("OLLAMA_TAGS_URL", "http://127.0.0.1:11434/api/tags")
 OLLAMA_PULL_URL = os.getenv("OLLAMA_PULL_URL", "http://127.0.0.1:11434/api/pull")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "1024"))
 
 # Analyst output language locked to English ('en') for consistency
 SOC_LANG = "en"

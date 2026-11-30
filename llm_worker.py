@@ -20,6 +20,7 @@ from config import (
     DASHBOARD_TRIGGER_URL,
     DB_FILE,
     OLLAMA_MODEL,
+    OLLAMA_NUM_CTX,
     OLLAMA_URL,
     contains_non_english,
     strip_thinking,
@@ -345,9 +346,8 @@ Untrusted Correlated Logs:
             "format": "json",
             "keep_alive": "15m",
             "options": {
-                "num_ctx": 896,
+                "num_ctx": OLLAMA_NUM_CTX,
                 "num_predict": 260,
-                "num_thread": CPU_THREADS,
                 "temperature": temp,
             },
         },

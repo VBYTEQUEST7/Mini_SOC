@@ -19,6 +19,7 @@ from flask_socketio import SocketIO
 from config import (
     DASHBOARD_PORT,
     OLLAMA_MODEL,
+    OLLAMA_NUM_CTX,
     OLLAMA_TAGS_URL,
     OLLAMA_URL,
     SOC_LANG,
@@ -730,7 +731,7 @@ Answer strictly in English ONLY (max 4 concise sentences or bullet points) expla
                 "prompt": prompt,
                 "stream": False,
                 "keep_alive": "15m",
-                "options": {"num_ctx": 768, "num_predict": 220, "temperature": 0.1},
+                "options": {"num_ctx": OLLAMA_NUM_CTX, "num_predict": 240, "temperature": 0.1},
             },
             timeout=(5, 60),
         )
@@ -745,7 +746,7 @@ Answer strictly in English ONLY (max 4 concise sentences or bullet points) expla
                         "prompt": prompt + "\nIMPORTANT: English ASCII characters only.",
                         "stream": False,
                         "keep_alive": "15m",
-                        "options": {"num_ctx": 768, "num_predict": 220, "temperature": 0.0},
+                        "options": {"num_ctx": OLLAMA_NUM_CTX, "num_predict": 240, "temperature": 0.0},
                     },
                     timeout=(5, 60),
                 )
