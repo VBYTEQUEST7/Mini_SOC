@@ -3,12 +3,16 @@ import os
 import re
 
 
-def _load_dotenv(dotenv_path: str = ".env") -> None:
-    """Lightweight .env loader (no external python-dotenv dependency required)."""
-    if not os.path.exists(dotenv_path):
+from pathlib import Path
+
+
+def _load_dotenv(dotenv_path: str | Path | None = None) -> None:
+    """Lightweight .env loader (handles Windows UTF-8 BOM & resolves relative to repo root)."""
+    target = Path(dotenv_path) if dotenv_path else (Path(__file__).resolve().parent / ".env")
+    if not target.exists():
         return
     try:
-        with open(dotenv_path, "r", encoding="utf-8") as f:
+        with open(target, "r", encoding="utf-8-sig") as f:
             for raw in f:
                 line = raw.strip()
                 if not line or line.startswith("#") or "=" not in line:
@@ -41,6 +45,14 @@ SOC_LANG = "en"
 VT_API_KEY = os.getenv("VT_API_KEY", "").strip()
 ABUSEIPDB_API_KEY = os.getenv("ABUSEIPDB_API_KEY", "").strip()
 TI_CACHE_TTL_SECONDS = int(os.getenv("TI_CACHE_TTL_SECONDS", "3600"))
+
+# Elastic SIEM / Kibana Integration (Works with both Local Docker & Elastic Cloud)
+ELASTIC_URL = os.getenv("ELASTIC_URL", "http://127.0.0.1:9200").rstrip("/")
+KIBANA_URL = os.getenv("KIBANA_URL", "http://127.0.0.1:5601").rstrip("/")
+ELASTIC_USER = os.getenv("ELASTIC_USER", "elastic")
+ELASTIC_PASSWORD = os.getenv("ELASTIC_PASSWORD", "SocLab2026!")
+ELASTIC_API_KEY = os.getenv("ELASTIC_API_KEY", "").strip()
+ELASTIC_INDEX_PATTERN = os.getenv("ELASTIC_INDEX_PATTERN", "mini-soc-ecs-*")
 
 # Dashboard internal webhook
 DASHBOARD_HOST = os.getenv("DASHBOARD_HOST", "127.0.0.1")

@@ -1,0 +1,28 @@
+filebeat.inputs:
+  - type: filestream
+    id: mini-soc-ecs-stream
+    enabled: true
+    paths:
+      - /var/log/mini-soc/*.ndjson
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          expand_keys: true
+          add_error_key: true
+
+processors:
+  - add_fields:
+      target: agent
+      fields:
+        type: filebeat
+        name: soc-tier1-collector
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  username: "elastic"
+  password: "${ELASTIC_PASSWORD:SocLab2026!}"
+  index: "mini-soc-ecs-logs-%{+yyyy.MM.dd}"

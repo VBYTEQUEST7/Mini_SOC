@@ -1,122 +1,167 @@
-# Agentic AI Mini SIEM & SOC Workbench (v3.0)
+# Enterprise & Agentic SOC Monitoring Pipeline (Elastic SIEM + Local AI Triage)
 
+![Elastic SIEM](https://img.shields.io/badge/SIEM-Elastic%20Security%208.15-005571?logo=elastic&logoColor=white)
+![Filebeat](https://img.shields.io/badge/Collector-Filebeat%20%2B%20ECS%20v8-00BFB3?logo=elasticstack&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Agentic AI](https://img.shields.io/badge/Agentic%20SOC-5--Step%20Autonomous%20Triage-6366F1)
-![Ollama](https://img.shields.io/badge/Local%20LLM-Qwen2.5%20%7C%20Ollama-06B6D4)
 ![Threat Intel](https://img.shields.io/badge/Threat%20Intel-VirusTotal%20%2B%20AbuseIPDB-F43F5E)
-![MITRE](https://img.shields.io/badge/MITRE%20ATT%26CK-v15%20Techniques-EAB308)
+![Local LLM](https://img.shields.io/badge/AI%20Triage-Ollama%20Qwen2.5-6366F1)
+![MITRE](https://img.shields.io/badge/MITRE%20ATT%26CK-v15%20Mapped-EAB308)
 
-An end-to-end, local-first **Agentic AI Security Operations Center (SOC) & 4-Layer Mini SIEM** platform. It combines **Sigma-style correlation rules**, **unsupervised Machine Learning (`IsolationForest`)**, **VirusTotal & AbuseIPDB Threat Intelligence**, and an **autonomous 5-step Local LLM SOC Analyst (Ollama)** with **Explainable AI (XAI)** reasoning and **defanged multi-format incident reporting**.
+An end-to-end **SOC Tier 1 Monitoring, Detection, Healthcheck, and Incident Triage** project implementing real-world security operations workflows across **Elastic Security (ELK Stack + Filebeat + ECS v8)** and an **automated Threat Intelligence & Local AI Triage Assistant**.
 
-> **Educational & Academic Notice**: This project was developed as an extended university coursework lab, drawing architectural inspiration from modern open-source SIEM/SOC workflows and community AI security research. All simulated attack payloads, IOCs, and detection logic are provided **strictly for educational, defensive training, and academic research purposes**.
+> **Disclaimer**: All attack telemetry generators, indicators, and detection playbooks in this repository are built strictly for defensive cybersecurity engineering, SOC operational training, and research.
 
 ---
 
-## Core Capabilities Walkthrough
+## Operational Highlights (SOC Tier 1 Workflow)
 
-1. **Setting up Ollama & the Local LLM (`setup_ollama.py`)**: Automated daemon health check, optional model auto-pull (`qwen2.5:1.5b`), and English JSON inference benchmark—100% local with zero data leakage.
-2. **Starting the Agentic AI SOC Analyst (`run_soc.py` / `llm_worker.py`)**: Launches an autonomous 5-step investigation agent backed by a SQLite WAL VIP Priority Queue (`priority=100` on analyst click, `priority=200` on Re-run).
-3. **Feeding Security Logs into the System**:
-   - **Continuous Simulators**: 5 live generators (`web`, `auth`, `network`, `endpoint`, `threat_intel`).
-   - **Web UI Log Feeder**: Paste raw multi-line logs, upload `.log`/`.txt`/`.json` files, or trigger **1-Click Attack Scenarios** (Multi-Stage APT Kill-Chain, SSH Brute-Force, Mimikatz LSASS Dump, Port Scan).
-   - **CLI Log Feeder (`log_feeder.py`)**: Ingest external log files or scenarios directly from the terminal.
-4. **AI-Assisted Incident Investigation**: Context-aware incident synthesis plus an interactive **Ask AI SOC Lead** chat assistant.
-5. **IOC & Threat Analysis**: Automatic extraction of IPv4 addresses, URLs, domains, and SHA-256/MD5 hashes from raw telemetry, plus an on-demand **IOC Threat Scanner** tab.
-6. **VirusTotal & AbuseIPDB Integration (`threat_intel_service.py`)**: Hybrid architecture supporting real **VirusTotal v3** & **AbuseIPDB v2** API keys (via `.env`) with SQLite TTL caching (`ioc_intel_cache`) and automatic realistic offline simulation fallback when running without keys.
-7. **MITRE ATT&CK Mapping (`mitre_kb.py`)**: Deterministic + contextual mapping to validated MITRE ATT&CK Tactics & **Technique IDs** (`T1190`, `T1110.001`, `T1046`, `T1003.001`, `T1059.001`, `T1547.001`, `T1048`) with clickable links to `attack.mitre.org`.
-8. **Severity & Confidence Analysis**: Transparent `0–100%` AI Confidence meter computed from signature strength, VT/AbuseIPDB verdicts, event burst volume, and cross-layer correlation, automatically escalating severity when warranted.
-9. **Defanging Malicious Indicators (`defang.py`)**: Converts live indicators (`185.190.140[.]22`, `hxxp://malware-download-site[.]com`) across the UI and exported reports to prevent accidental clicks during sharing.
-10. **Generating Structured Investigation Reports**: One-click export to **Printable Executive HTML / Save-as-PDF**, **Markdown (`.md`)**, and **SOAR-ready JSON (`.json`)**.
-11. **Understanding Why the AI Reached Its Conclusions (Explainable AI / XAI)**: Dedicated panel displaying evidence-backed decision factors, confidence score weights, and the **5-Step Autonomous Agent Execution Trace** with per-step latency (`ms`).
+1. **ECS-Compliant Multi-Source Telemetry & Filebeat Collection**:
+   - Ingests structured **Elastic Common Schema (ECS v8.11)** telemetry across 4 core enterprise visibility layers: **Web (`soc.web`)**, **Linux SSH Authentication (`soc.auth`)**, **Perimeter NetFlow (`soc.network`)**, and **Windows Sysmon Endpoint (`soc.endpoint`)**.
+   - Collected continuously via **Filebeat (`filestream` + `ndjson` parser)** into **Elasticsearch** (`mini-soc-ecs-*`).
+2. **KQL Threat Hunting & Kibana Security Detection Rules**:
+   - Automated provisioning (`elastic/setup_elastic_siem.py`) of ECS field mappings, Kibana Data Views, and **6 MITRE ATT&CK-mapped Detection Rules** (both **KQL Custom Query** and **Threshold Correlation** rules).
+   - Documented **KQL Hunting Playbook** ([kql_playbook.md](elastic/kql_playbook.md)) for investigating lateral movement, brute-force bursts, web exploitation, and data exfiltration in **Kibana Discover & Security Timeline**.
+3. **Periodic Infrastructure, Agent & Log Source Healthcheck**:
+   - Built-in shift healthcheck script (`elastic/soc_healthcheck.py`) monitoring **Elasticsearch cluster health**, **Kibana rule engine status**, **Filebeat spool activity**, and **per-source ingestion lag** to immediately detect **Silent Log Sources**.
+4. **Automated IOC Enrichment, Safe Defanging & Tier 2 Case Escalation**:
+   - Enriches offending external indicators via **VirusTotal v3** & **AbuseIPDB v2** (with SQLite TTL caching), defangs malicious indicators (`185.190.140[.]22`, `hxxp://...`), synthesizes **Explainable AI (XAI)** triage notes via local **Ollama (`qwen2.5:3b`)**, and automatically opens **Kibana Security Cases** (`elastic/elastic_ai_triage.py --create-case`) for Tier 2 escalation.
+   - Also includes a lightweight standalone **SQLite WAL + Flask/Socket.IO SOC Workbench** (`run_soc.py`) for offline portable testing without Docker.
 
 ---
 
 ## System Architecture
 
 ```mermaid
-flowchart TD
-    subgraph Ingest["1. Telemetry Sources & Log Feeding"]
-        SIM["5 Live Simulators<br/>(Web, SSH, NetFlow, Endpoint, IOCs)"]
-        FEED["Manual Log Ingestion<br/>Web Paste / File Upload / log_feeder.py"]
+flowchart LR
+    subgraph Sources["1. Multi-Layer Log Sources (ECS v8)"]
+        W["Web Server<br/>(SQLi / Path Traversal)"]
+        A["Linux SSH Auth<br/>(Brute-Force)"]
+        N["Firewall NetFlow<br/>(Port Scan / C2 / Exfil)"]
+        E["Windows Endpoint<br/>(Mimikatz / PS -enc / Registry)"]
     end
 
-    subgraph Norm["2. Normalization & Storage (SQLite WAL)"]
-        AGG["log_aggregator.py<br/>URL-Decoded Parsing & O(1) IOC Enrichment"]
-        DB[("siem.db<br/>normalized_events | alerts | ai_jobs | ioc_intel_cache")]
+    subgraph Agent["2. Log Forwarding"]
+        FB["Filebeat Agent<br/>(filestream NDJSON)"]
+        HC["soc_healthcheck.py<br/>(SIEM, Agent & Silent-Log Check)"]
     end
 
-    subgraph Detect["3. Detection & 5-Step Agentic AI SOC Analyst"]
-        TA["Tier A: YAML Correlation Rules<br/>(Threshold + Time-Window + Cooldown Dedup)"]
-        TB["Tier B: Online IsolationForest<br/>(Zero-SQL 10s RAM Sliding Window)"]
-        AGENT["Tier C: Agentic AI Analyst (llm_worker.py)<br/>Step 1: IOC Extractor & Defanger<br/>Step 2: VirusTotal & AbuseIPDB Lookup<br/>Step 3: Cross-Source Kill-Chain Correlation<br/>Step 4: MITRE ATT&CK & Confidence Scoring<br/>Step 5: Ollama LLM Synthesis & XAI Trace"]
+    subgraph SIEM["3. Elastic Security (ELK 8.15)"]
+        ES[("Elasticsearch<br/>mini-soc-ecs-*")]
+        KB["Kibana Security<br/>• KQL Discover & Timeline<br/>• 6 MITRE Detection Rules<br/>• Incident Cases"]
     end
 
-    subgraph Workbench["4. Real-Time SOC Workbench (Flask + Socket.IO)"]
-        UI["SOC Dashboard (http://127.0.0.1:5000)<br/>• Live Triage, XAI Reasoning & Safe Defang Toggle<br/>• IOC Threat Scanner & Log Ingest Studio<br/>• Export: Printable PDF/HTML, Markdown, JSON"]
+    subgraph Triage["4. Tier 1 Triage & Enrichment"]
+        TI["VirusTotal v3 + AbuseIPDB v2<br/>+ Safe IOC Defanging"]
+        AI["elastic_ai_triage.py<br/>Local Ollama (qwen2.5:3b)<br/>Tier 2 Escalation Report"]
     end
 
-    SIM & FEED --> AGG --> DB
-    DB --> TA & TB --> DB
-    DB <-->|"VIP Priority Queue"| AGENT
-    TA & TB & AGENT -. "WebSocket Push" .-> UI
-    UI <--> DB
+    W & A & N & E -->|"logs/ecs/*.ndjson"| FB --> ES <--> KB
+    HC -. "Periodic Health Probe" .-> FB & ES & KB
+    KB <-->|"Signals & Cases API"| AI
+    AI <--> TI
 ```
 
 ---
 
-## Quick Start Guide
+## Live Elastic SIEM Operational Walkthrough (Screenshots)
 
-### Step 1: Install Python Dependencies
+### 1. Multi-Source ECS v8 Telemetry Ingestion in Kibana Discover
+Normalized events (`ecs.version: 8.11.0`) shipped across `soc.web`, `soc.auth`, `soc.network`, and `soc.endpoint` with structured host, user, IP, process, and registry fields for KQL threat hunting:
+![Kibana Discover ECS Telemetry](docs/screenshots/01_kibana_discover_ecs.jpg)
+
+### 2. Automated Detection Rules Triggering Live Alerts in Elastic Security
+Custom **KQL Query** and **Threshold Correlation** rules detecting Port Scanning, Web LFI/SQLi, SSH Brute-Force, and Endpoint Malware/Persistence mapped to **MITRE ATT&CK**:
+![Kibana Security Detection Alerts](docs/screenshots/02_kibana_security_alerts.jpg)
+
+### 3. Automated Incident Case Queue & Tier 2 Escalation Handover
+Open Elastic Security alerts are automatically triaged by `elastic_ai_triage.py` (combining **VirusTotal / AbuseIPDB** enrichment, indicator defanging, and local **Ollama `qwen2.5:3b`** synthesis) and pushed into **Kibana Cases**:
+![Kibana Cases Queue](docs/screenshots/03_kibana_cases_queue.jpg)
+
+![Kibana Case AI Escalation Detail](docs/screenshots/04_kibana_case_detail.jpg)
+
+### 4. Periodic SIEM, Collector Agent & Silent-Log-Source Healthcheck
+Routine Tier 1 infrastructure healthcheck (`soc_healthcheck.py`) verifying **Elasticsearch cluster health (`GREEN`)**, active Kibana Detection Rules (`6`), local Ollama readiness, and flagging **Silent Log Sources (`>5m` ingestion lag)**:
+![SOC Tier 1 Infrastructure Healthcheck](docs/screenshots/05_soc_healthcheck_cli.jpg)
+
+---
+
+## Detection Rules & MITRE ATT&CK Coverage
+
+| Rule ID | Rule Type | Detection Logic (KQL / Threshold) | Severity | MITRE ATT&CK |
+| :--- | :--- | :--- | :--- | :--- |
+| `mini_soc_ssh_bruteforce` | **Threshold** | `event.dataset: "soc.auth" and event.outcome: "failure"` (`>= 5` per `source.ip`) | `High` | `T1110.001` (Password Guessing) |
+| `mini_soc_web_sqli` | **KQL Query** | `event.dataset: "soc.web" and url.original: (*union*select* or *1=1* or *user_tables*)` | `High` | `T1190` (Exploit Public-Facing App) |
+| `mini_soc_web_traversal` | **KQL Query** | `event.dataset: "soc.web" and url.original: (*../* or *..%5c* or *etc/passwd*)` | `High` | `T1083` (File & Directory Discovery) |
+| `mini_soc_network_portscan` | **Threshold** | `event.dataset: "soc.network" and event.action: "deny"` (`>= 8` per `source.ip`) | `Medium` | `T1046` (Network Service Discovery) |
+| `mini_soc_data_exfiltration` | **KQL Query** | `event.dataset: "soc.network" and network.bytes > 10000000` (`> 10 MB` outbound) | `Critical` | `T1048` (Exfiltration) |
+| `mini_soc_endpoint_malware` | **KQL Query** | `process.command_line: (*mimikatz* or *-enc* or *nc.exe*) or registry.path: *CurrentVersion*Run*` | `Critical` | `T1003.001`, `T1059.001`, `T1547.001` |
+
+---
+
+## Quick Start — Elastic SIEM Mode (Recommended)
+
+### Option A: Local Docker Stack (Elasticsearch + Kibana + Filebeat)
 ```bash
+# 1. Install Python dependencies
 pip install -r requirements.txt
+
+# 2. Start Elasticsearch, Kibana & Filebeat (tuned to ~1GB ES Heap)
+docker compose up -d
+
+# 3. Provision ECS Index Template, Data View & 6 Kibana Detection Rules
+python elastic/setup_elastic_siem.py
+
+# 4. Generate initial burst of multi-source ECS logs (or run continuous simulators)
+python web_simulator.py --burst 60
+python auth_simulator.py --burst 25
+python network_simulator.py --burst 40
+python endpoint_simulator.py --burst 30
+```
+* **Kibana Console**: `http://127.0.0.1:5601` (Login: `elastic` / `SocLab2026!`)
+
+### Option B: Elastic Cloud (Zero Local Docker RAM)
+1. Create a free deployment on **Elastic Cloud**, copy `ELASTIC_URL`, `KIBANA_URL`, and `ELASTIC_PASSWORD` into `.env`, and set `cloud.id` / `cloud.auth` in `elastic/filebeat.cloud.yml`.
+2. Run `python elastic/setup_elastic_siem.py` and start `filebeat.exe -e -c elastic/filebeat.cloud.yml`.
+
+### Run SOC Tier 1 Operations (Healthcheck & Automated Case Triage)
+```bash
+# Periodic healthcheck of SIEM cluster, Filebeat spool & Silent Log Sources
+python elastic/soc_healthcheck.py
+
+# Enrich open Elastic Security Alerts via VirusTotal/AbuseIPDB + Ollama & open Kibana Cases
+python elastic/elastic_ai_triage.py --limit 3 --create-case
 ```
 
-### Step 2: Set Up & Verify Ollama Local LLM
-Install [Ollama](https://ollama.com/), start `ollama serve`, and run the built-in setup verifier:
+---
+
+## Quick Start — Standalone Lightweight Workbench Mode (No Docker Required)
+For environments without Docker/ELK, the repository also provides a self-contained **SQLite WAL + IsolationForest ML + 5-Step Agentic AI Flask/WebSocket Workbench**:
 ```bash
 python setup_ollama.py --auto-pull
-```
-
-### Step 3: (Optional) Configure VirusTotal & AbuseIPDB Keys
-Copy `.env.example` to `.env` and add your free API keys. *(If omitted, the platform automatically runs in Hybrid Simulated Threat Intel mode so every feature works offline out of the box).*
-```bash
-cp .env.example .env
-```
-
-### Step 4: Start the Full Agentic SOC Stack
-```bash
-# Start Core SIEM + Agentic AI Worker + Web Dashboard + 5 Traffic Simulators
 python run_soc.py
-
-# Or start Core SIEM + Agentic AI + Dashboard only (feed logs manually via Web UI or CLI)
-python run_soc.py --no-simulators
-```
-Open **`http://127.0.0.1:5000`** in your browser.
-
-### Step 5: Feed Custom Logs via CLI (Optional)
-```bash
-# Inject a multi-stage APT kill-chain scenario
-python log_feeder.py --scenario apt_killchain
-
-# Or ingest an external log file
-python log_feeder.py --file path/to/security_events.log
+# Open http://127.0.0.1:5000
 ```
 
 ---
 
-## Project Files Overview
+## Repository Structure
 
-| File | Role |
-| :--- | :--- |
-| `setup_ollama.py` | Verifies Ollama connectivity, pulls `qwen2.5:1.5b`, and benchmarks English JSON output |
-| `run_soc.py` | Unified supervisor managing all core SIEM processes and simulators |
-| `config.py` / `.env.example` | Centralized configuration, `.env` loader, and English-only CJK/diacritic guards |
-| `db_utils.py` | Concurrency-safe SQLite WAL schema, indexes, and automatic v3.0 migrations |
-| `defang.py` | Extracts IPv4s, URLs, domains, SHA256/MD5 hashes, and defangs malicious indicators |
-| `threat_intel_service.py` | Hybrid **VirusTotal v3** + **AbuseIPDB v2** client with SQLite TTL caching & fallback |
-| `mitre_kb.py` | Deterministic & keyword-driven **MITRE ATT&CK v15** technique mapper |
-| `llm_worker.py` | **5-Step Agentic AI SOC Analyst** producing narratives, confidence scores, & XAI traces |
-| `log_aggregator.py` | Real-time log tailer and universal multi-format log normalizer |
-| `log_feeder.py` | CLI & library log feeder + 4 preset attack scenario injectors |
-| `detection_engine.py` | Tier A YAML threshold/window correlation engine + Tier B online `IsolationForest` |
-| `dashboard.py` & `templates/index.html` | Real-time WebSocket SOC Workbench & multi-format report exporter (`HTML/PDF`, `.md`, `.json`) |
+```text
+├── docker-compose.yml              # Single-node Elasticsearch 8.15 + Kibana + Filebeat stack
+├── ecs_logger.py                   # ECS v8.11 nested JSON formatter for all 4 log sources
+├── elastic/
+│   ├── filebeat.docker.yml         # Filebeat NDJSON collector config (Docker)
+│   ├── filebeat.cloud.yml          # Filebeat collector config (Elastic Cloud)
+│   ├── setup_elastic_siem.py       # Auto-provisions ECS template, Data View & 6 Kibana Rules
+│   ├── soc_healthcheck.py          # Periodic SIEM, Filebeat & Silent-Log-Source healthcheck
+│   ├── elastic_ai_triage.py        # Enriches Elastic Alerts (VT/AbuseIPDB + Ollama) -> Kibana Cases
+│   └── kql_playbook.md             # KQL Threat Hunting queries & Tier 1 Triage SOP
+├── rules/                          # Local YAML Sigma-style correlation rules
+├── threat_intel_service.py         # Hybrid VirusTotal v3 + AbuseIPDB v2 client with SQLite cache
+├── mitre_kb.py                     # MITRE ATT&CK v15 Technique & Tactic mapping engine
+├── defang.py                       # IOC extractor & safe indicator defanging utility
+├── detection_engine.py             # Standalone Tier A (Rule) + Tier B (IsolationForest ML) engine
+├── llm_worker.py                   # Standalone 5-step Agentic AI SOC Analyst worker
+├── dashboard.py & templates/       # Standalone real-time WebSocket SOC Workbench
+└── *_simulator.py / log_feeder.py  # Dual-mode telemetry & attack scenario generators (Raw + ECS)
+```

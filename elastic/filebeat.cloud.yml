@@ -1,0 +1,35 @@
+# ==============================================================================
+# Filebeat Configuration for Elastic Cloud (14-Day Free Trial / Hosted SIEM)
+# Usage on Windows:
+#   filebeat.exe -e -c elastic/filebeat.cloud.yml
+# ==============================================================================
+
+filebeat.inputs:
+  - type: filestream
+    id: mini-soc-ecs-cloud
+    enabled: true
+    paths:
+      - D:/Labs/Lab/logs/ecs/*.ndjson
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          expand_keys: true
+          add_error_key: true
+
+processors:
+  - add_fields:
+      target: agent
+      fields:
+        type: filebeat
+        name: soc-tier1-cloud-forwarder
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+
+# Paste your Elastic Cloud Deployment credentials below:
+cloud.id: "YOUR_DEPLOYMENT_NAME:YOUR_CLOUD_ID_BASE64"
+cloud.auth: "elastic:YOUR_ELASTIC_CLOUD_PASSWORD"
+
+output.elasticsearch:
+  index: "mini-soc-ecs-logs-%{+yyyy.MM.dd}"

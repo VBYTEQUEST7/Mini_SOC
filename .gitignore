@@ -5,9 +5,14 @@
 *.sqlite
 *.sqlite3
 
-# Runtime generated logs & dynamic IOC feed
+# Runtime generated logs, ECS spool & exported reports
 logs/*.log
 logs/*.json
+logs/ecs/
+reports/*.md
+
+# Coursework handouts / local PDFs
+*.pdf
 
 # Python bytecode & virtual environments
 __pycache__/
@@ -18,9 +23,12 @@ venv/
 ENV/
 env/
 
-# IDE & OS metadata
+# IDE & OS metadata & local secrets
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 .env
+*.env
+*.evn
+!.env.example
